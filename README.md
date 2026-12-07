@@ -1,70 +1,34 @@
-# Getting Started with Create React App
+# Edwin Baeza — Personal Engineering Site
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Static personal portfolio and engineering notes built with Astro 7, TypeScript, Tailwind CSS v4, and MDX, deployed to GitHub Pages via GitHub Actions.
 
-## Available Scripts
+## Stack
 
-In the project directory, you can run:
+- **Framework:** Astro 7 (`output: 'static'`, zero-JS-by-default with targeted vanilla TS interactions)
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + self-hosted Fontsource variable fonts (`Inter`, `Space Grotesk`, `JetBrains Mono`)
+- **Content:** Astro Content Layer (`src/content/writing/{en,es}/*.mdx`) with Shiki dual-theme syntax highlighting and RSS (`/rss.xml`)
+- **i18n:** Bilingual EN (`/blog/`) and ES (`/blog/es/`)
+- **Testing & Checks:** `astro check`, `tsc --noEmit`, Vitest
 
-### `npm start`
+## Commands
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+npm ci           # Install lockfile dependencies
+npm run dev      # Start local dev server at http://localhost:4321/blog/
+npm run check    # Run Astro + TypeScript checks
+npm run test     # Run Vitest unit tests
+npm run build    # Build production static site into ./dist
+npm run preview  # Preview production build locally
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Updating Content
 
-### `npm test`
+- **Profile, experience, capabilities & blueprint:** Edit `src/data/profile.ts`
+- **UI copy (EN/ES):** Edit `src/i18n/translations.ts`
+- **Engineering notes:** Add matching MDX files under `src/content/writing/en/` and `src/content/writing/es/` with the same `noteSlug`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## GitHub Pages Deployment
 
-### `npm run build`
+The workflow in `.github/workflows/deploy.yml` runs typecheck, unit tests, and production build on pushes to `master`, then deploys `./dist` via `actions/deploy-pages`.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Ensure repository **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.

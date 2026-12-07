@@ -1,0 +1,39 @@
+---
+title: "Pragmatic Hexagonal Architecture in Go Microservices"
+description: "How to keep domain invariants isolated from HTTP, gRPC, and persistence adapters in Go without drowning teams in boilerplate."
+noteSlug: "hexagonal-go-microservices"
+locale: "en"
+publishedAt: 2026-03-14
+readingMinutes: 5
+tags: ["Go", "Hexagonal", "DDD", "Architecture"]
+---
+
+Hexagonal Architecture (Ports & Adapters) often gets a bad reputation in Go codebases—not because the pattern is flawed, but because teams import Java-style ceremony into a language designed for simplicity.
+
+When applied pragmatically, the goal is narrow and concrete: **domain rules should not care whether a request arrived over Gin HTTP or gRPC, or whether state lives in PostgreSQL or MongoDB.**
+
+## Keep ports close to consumers
+
+In Go, interfaces belong where they are consumed, not next to the implementation. Defining small, focused ports in the application or domain layer keeps dependency direction inward and makes unit testing trivial.
+
+```go
+package shipment
+
+import "context"
+
+// Outbound port owned by the domain/application boundary.
+type Repository interface {
+    FindByID(ctx context.Context, id string) (Aggregate, error)
+    Save(ctx context.Context, agg Aggregate) error
+}
+```
+
+## Three rules that prevent over-engineering
+
+1. **Avoid DTO duplication unless boundaries truly diverge.** If an internal command struct maps cleanly across layers, add a separate representation only when transport or storage schemas evolve independently.
+2. **Keep handlers boring.** Gin or gRPC handlers should decode input, validate transport shape, invoke one application use case, and map domain errors to status codes.
+3. **Wire dependencies explicitly in `main`.** Constructor injection at the composition root keeps the dependency graph obvious without reflection-heavy containers.
+
+## Why it pays off at team scale
+
+When multiple engineers work across microservices, predictable package boundaries shorten onboarding, make code reviews focus on domain invariants instead of wiring, and allow swapping infrastructure (for example, moving from REST to gRPC or introducing Redis caching) without touching core business logic.

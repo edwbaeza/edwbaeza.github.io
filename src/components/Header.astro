@@ -1,0 +1,268 @@
+---
+import type { Locale } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
+import { t } from '@/i18n/translations';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+}
+
+const { locale, alternateHref } = Astro.props;
+const dict = t(locale);
+const homeHref = locale === 'en' ? withBase('/') : withBase('/es/');
+const writingHref = locale === 'en' ? withBase('/writing/') : withBase('/es/writing/');
+
+const navLinks = [
+  { id: 'focus', label: dict.nav.focus, href: `${homeHref}#focus` },
+  { id: 'experience', label: dict.nav.experience, href: `${homeHref}#experience` },
+  { id: 'stack', label: dict.nav.stack, href: `${homeHref}#stack` },
+  { id: 'projects', label: dict.nav.projects, href: `${homeHref}#projects` },
+  { id: 'writing', label: dict.nav.writing, href: writingHref },
+  { id: 'contact', label: dict.nav.contact, href: `${homeHref}#contact` },
+];
+---
+
+<header
+  class="sticky top-0 z-40 border-b backdrop-blur-md"
+  style="background-color: var(--glass); border-color: var(--border);"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3">
+      <a
+        href={homeHref}
+        class="group flex items-center gap-2.5 rounded-md py-1 focus-visible:outline-none"
+        aria-label={PROFILE.name}
+      >
+        <span
+          class="font-display flex h-8 w-8 items-center justify-center rounded-md border text-xs font-semibold tracking-tight transition-colors group-hover:border-emerald-500/60"
+          style="background-color: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg);"
+        >
+          {PROFILE.monogram}
+        </span>
+        <span class="font-display text-sm font-semibold tracking-tight" style="color: var(--fg);">
+          {PROFILE.name}
+        </span>
+      </a>
+      <span
+        class="hidden h-4 w-px sm:inline-block"
+        style="background-color: var(--border-strong);"
+        aria-hidden="true"
+      ></span>
+      <span
+        class="font-mono-tech hidden items-center gap-1.5 text-[11px] sm:inline-flex"
+        style="color: var(--fg-subtle);"
+      >
+        <span class="relative flex h-2 w-2">
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
+            style="background-color: var(--accent);"
+          ></span>
+          <span
+            class="relative inline-flex h-2 w-2 rounded-full"
+            style="background-color: var(--accent);"
+          ></span>
+        </span>
+        <span>{PROFILE.location.short}</span>
+        <span aria-hidden="true">·</span>
+        <time data-merida-clock>{PROFILE.location.utcLabel}</time>
+      </span>
+    </div>
+
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Primary">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            data-nav-link
+            data-section-id={link.id}
+            class="text-xs font-medium tracking-wide transition-colors hover:text-[var(--fg)]"
+            style="color: var(--fg-muted);"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-open-command
+        class="font-mono-tech hidden items-center gap-2 rounded-md border px-2.5 py-1.5 text-[11px] transition-colors hover:border-emerald-500/50 sm:inline-flex"
+        style="background-color: var(--bg-elevated); border-color: var(--border); color: var(--fg-muted);"
+        aria-label={dict.nav.commandHint}
+      >
+        <span>⌘K</span>
+      </button>
+
+      <a
+        href={alternateHref}
+        class="font-mono-tech inline-flex h-8 items-center justify-center rounded-md border px-2.5 text-[11px] font-medium uppercase transition-colors hover:border-emerald-500/50"
+        style="background-color: var(--bg-elevated); border-color: var(--border); color: var(--fg-muted);"
+        aria-label={dict.nav.switchLocaleLabel}
+        title={dict.nav.switchLocaleLabel}
+      >
+        {locale === 'en' ? 'ES' : 'EN'}
+      </a>
+
+      <button
+        type="button"
+        data-theme-toggle
+        class="inline-flex h-8 w-8 items-center justify-center rounded-md border transition-colors hover:border-emerald-500/50"
+        style="background-color: var(--bg-elevated); border-color: var(--border); color: var(--fg-muted);"
+        aria-label={dict.nav.toggleThemeLabel}
+        title={dict.nav.toggleThemeLabel}
+      >
+        <svg
+          class="theme-icon-sun hidden h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg
+          class="theme-icon-moon h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        data-mobile-menu-toggle
+        class="inline-flex h-8 w-8 items-center justify-center rounded-md border md:hidden"
+        style="background-color: var(--bg-elevated); border-color: var(--border); color: var(--fg-muted);"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Menu"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-nav"
+    class="hidden border-t px-4 py-4 md:hidden"
+    style="background-color: var(--bg); border-color: var(--border);"
+  >
+    <div class="flex flex-col gap-2">
+      {
+        navLinks.map((link) => (
+          <a
+            href={link.href}
+            data-mobile-link
+            class="rounded-md px-3 py-2 text-sm font-medium transition-colors"
+            style="color: var(--fg-muted);"
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const syncThemeIcons = () => {
+      const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+      document.querySelectorAll('.theme-icon-sun').forEach((el) => {
+        el.classList.toggle('hidden', theme !== 'dark');
+      });
+      document.querySelectorAll('.theme-icon-moon').forEach((el) => {
+        el.classList.toggle('hidden', theme === 'dark');
+      });
+    };
+
+    syncThemeIcons();
+    window.addEventListener('eb:theme-change', syncThemeIcons);
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof window.__ebToggleTheme === 'function') {
+          window.__ebToggleTheme();
+        }
+      });
+    });
+
+    const menuBtn = document.querySelector('[data-mobile-menu-toggle]');
+    const mobileNav = document.getElementById('mobile-nav');
+    if (menuBtn && mobileNav) {
+      menuBtn.addEventListener('click', () => {
+        const isOpen = !mobileNav.classList.contains('hidden');
+        mobileNav.classList.toggle('hidden', isOpen);
+        menuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      mobileNav.querySelectorAll('[data-mobile-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileNav.classList.add('hidden');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+    }
+
+    // Live Merida local time telemetry
+    const clockNodes = document.querySelectorAll('[data-merida-clock]');
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'America/Merida',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date());
+        clockNodes.forEach((node) => {
+          node.textContent = `${formatted} CST`;
+        });
+      } catch {
+        // Keep static UTC fallback
+      }
+    };
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // Active section scroll spy
+    const navItems = Array.from(document.querySelectorAll('[data-nav-link]'));
+    const sections = navItems
+      .map((link) => {
+        const id = link.getAttribute('data-section-id');
+        return id ? document.getElementById(id) : null;
+      })
+      .filter((el) => Boolean(el));
+
+    if (sections.length > 0 && 'IntersectionObserver' in window) {
+      const spy = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const activeId = entry.target.id;
+            navItems.forEach((link) => {
+              link.classList.toggle('nav-active', link.getAttribute('data-section-id') === activeId);
+            });
+          });
+        },
+        { rootMargin: '-35% 0px -55% 0px' },
+      );
+      sections.forEach((sec) => sec && spy.observe(sec));
+    }
+  })();
+</script>

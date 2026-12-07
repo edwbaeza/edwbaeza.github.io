@@ -1,0 +1,80 @@
+---
+import type { Locale } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
+import { t } from '@/i18n/translations';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+---
+
+<section id="contact" class="scroll-mt-20 py-20 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div data-reveal class="surface-card relative overflow-hidden rounded-2xl p-8 sm:p-12">
+      <div class="bg-dot-grid pointer-events-none absolute inset-0 opacity-45" aria-hidden="true"></div>
+      <div class="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <div class="max-w-xl">
+          <p class="font-mono-tech text-xs tracking-wider" style="color: var(--accent);">
+            {dict.sections.contact.index}
+          </p>
+          <h2 class="font-display mt-3 text-3xl font-semibold tracking-tight sm:text-4xl" style="color: var(--fg);">
+            {dict.sections.contact.title}
+          </h2>
+          <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted);">
+            {dict.sections.contact.subtitle}
+          </p>
+          <p class="font-mono-tech mt-5 text-xs" style="color: var(--fg-subtle);">
+            {PROFILE.availability[locale]} · {PROFILE.location.city}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href={`mailto:${PROFILE.email}`}
+            class="inline-flex items-center gap-2 rounded-lg px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90"
+            style="background-color: var(--fg); color: var(--bg);"
+          >
+            <span>{dict.sections.contact.emailButton}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <button
+            type="button"
+            data-copy-email={PROFILE.email}
+            data-copy-label={dict.sections.contact.copyButton}
+            data-copied-label={dict.sections.contact.copiedToast}
+            class="font-mono-tech inline-flex items-center gap-2 rounded-lg border px-4 py-3 text-xs transition-colors hover:border-emerald-500/50"
+            style="background-color: var(--bg); border-color: var(--border-strong); color: var(--fg);"
+          >
+            <span data-copy-text>{dict.sections.contact.copyButton}</span>
+          </button>
+
+          <a
+            href={PROFILE.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border px-4 py-3 text-xs transition-colors hover:border-emerald-500/50"
+            style="background-color: transparent; border-color: var(--border); color: var(--fg-muted);"
+          >
+            <span>LinkedIn</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+
+          <a
+            href={PROFILE.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border px-4 py-3 text-xs transition-colors hover:border-emerald-500/50"
+            style="background-color: transparent; border-color: var(--border); color: var(--fg-muted);"
+          >
+            <span>GitHub</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

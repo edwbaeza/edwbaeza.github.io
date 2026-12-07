@@ -1,0 +1,249 @@
+---
+// Subtle interactive distributed-node canvas rendered behind the hero.
+// Respects prefers-reduced-motion and adapts to dark/light themes automatically.
+---
+
+<canvas
+  id="hero-systems-canvas"
+  class="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+  aria-hidden="true"
+></canvas>
+
+<script is:inline>
+  (() => {
+    const canvas = document.getElementById('hero-systems-canvas');
+    if (!(canvas instanceof HTMLCanvasElement)) return;
+    const ctx = canvas.getContext('2d');
+    const parent = canvas.parentElement;
+    if (!ctx || !parent) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let rafId = 0;
+    let initialized = false;
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    const getPalette = () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      return isLight
+        ? {
+            node: 'rgba(9, 9, 11, 0.22)',
+            edge: 'rgba(9, 9, 11, 0.08)',
+            accent: 'rgba(5, 150, 105, 0.55)',
+            pulse: 'rgba(8, 145, 178, 0.85)',
+          }
+        : {
+            node: 'rgba(244, 244, 245, 0.24)',
+            edge: 'rgba(244, 244, 245, 0.075)',
+            accent: 'rgba(16, 185, 129, 0.65)',
+            pulse: 'rgba(34, 211, 238, 0.9)',
+          };
+    };
+
+    let palette = getPalette();
+    window.addEventListener('eb:theme-change', () => {
+      palette = getPalette();
+      if (reducedMotion && initialized) drawFrame(0);
+    });
+
+    const NODE_COUNT = 34;
+    const MAX_DIST = 170;
+    const nodes = [];
+    const pulses = [];
+
+    const seedNodes = () => {
+      nodes.length = 0;
+      pulses.length = 0;
+      for (let i = 0; i < NODE_COUNT; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.26,
+          vy: (Math.random() - 0.5) * 0.26,
+          r: Math.random() > 0.78 ? 2.3 : 1.4,
+          accent: Math.random() > 0.75,
+        });
+      }
+    };
+
+    const resize = () => {
+      const rect = parent.getBoundingClientRect();
+      const nextW = Math.round(rect.width);
+      const nextH = Math.round(rect.height);
+      // Avoid initializing before hero children are laid out
+      if (nextW < 100 || nextH < 100) return;
+
+      const sizeChangedSignificantly =
+        !initialized || Math.abs(nextW - width) > 80 || Math.abs(nextH - height) > 80;
+
+      width = nextW;
+      height = nextH;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (sizeChangedSignificantly) {
+        seedNodes();
+        initialized = true;
+      }
+
+      drawFrame(0);
+    };
+
+    const spawnPulse = () => {
+      if (pulses.length > 5 || nodes.length < 2) return;
+      const a = Math.floor(Math.random() * nodes.length);
+      for (let b = 0; b < nodes.length; b++) {
+        if (a === b) continue;
+        const dx = nodes[a].x - nodes[b].x;
+        const dy = nodes[a].y - nodes[b].y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < MAX_DIST && dist > 45) {
+          pulses.push({ from: a, to: b, t: 0, speed: 0.014 + Math.random() * 0.01 });
+          break;
+        }
+      }
+    };
+
+    const drawFrame = (tick) => {
+      if (!initialized) return;
+      ctx.clearRect(0, 0, width, height);
+
+      if (!reducedMotion) {
+        for (const n of nodes) {
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < 0 || n.x > width) n.vx *= -1;
+          if (n.y < 0 || n.y > height) n.vy *= -1;
+
+          if (pointer.active) {
+            const dx = pointer.x - n.x;
+            const dy = pointer.y - n.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 150 && dist > 1) {
+              n.x -= (dx / dist) * 0.35;
+              n.y -= (dy / dist) * 0.35;
+            }
+          }
+        }
+        if (tick > 0 && tick % 45 === 0) spawnPulse();
+      }
+
+      // Draw mesh edges
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x;
+          const dy = nodes[i].y - nodes[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < MAX_DIST) {
+            const alpha = 1 - dist / MAX_DIST;
+            ctx.strokeStyle = palette.edge;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Pointer attraction lines
+      if (pointer.active && !reducedMotion) {
+        for (const n of nodes) {
+          const dist = Math.hypot(pointer.x - n.x, pointer.y - n.y);
+          if (dist < 140) {
+            ctx.strokeStyle = palette.accent;
+            ctx.globalAlpha = (1 - dist / 140) * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(pointer.x, pointer.y);
+            ctx.lineTo(n.x, n.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw nodes
+      ctx.globalAlpha = 1;
+      for (const n of nodes) {
+        ctx.fillStyle = n.accent ? palette.accent : palette.node;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw signal pulses
+      if (!reducedMotion) {
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          const p = pulses[i];
+          p.t += p.speed;
+          if (p.t >= 1) {
+            pulses.splice(i, 1);
+            continue;
+          }
+          const a = nodes[p.from];
+          const b = nodes[p.to];
+          const px = a.x + (b.x - a.x) * p.t;
+          const py = a.y + (b.y - a.y) * p.t;
+          ctx.fillStyle = palette.pulse;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+
+    let tick = 0;
+    const loop = () => {
+      tick += 1;
+      drawFrame(tick);
+      rafId = requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      resize();
+      if (!reducedMotion && !rafId) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    if (!reducedMotion) {
+      parent.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+      });
+      parent.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+    }
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => resize());
+      ro.observe(parent);
+    } else {
+      window.addEventListener('resize', resize);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(start), { once: true });
+    } else {
+      requestAnimationFrame(start);
+    }
+
+    if (!reducedMotion) {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(loop);
+        }
+      });
+    }
+  })();
+</script>

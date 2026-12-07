@@ -1,0 +1,83 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import type { Locale } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { t } from '@/i18n/translations';
+import { getNoteHref, getWritingByLocale, toCommandWritingItems } from '@/lib/writing';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'writing'>;
+}
+
+const { locale, entry } = Astro.props;
+const dict = t(locale);
+const { Content } = await render(entry);
+const allLocalePosts = await getWritingByLocale(locale);
+const writingItems = toCommandWritingItems(locale, allLocalePosts);
+
+const altLocale: Locale = locale === 'en' ? 'es' : 'en';
+const alternateHref = getNoteHref(altLocale, entry.data.noteSlug);
+const indexHref = locale === 'en' ? withBase('/writing/') : withBase('/es/writing/');
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-MX', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(date);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${entry.data.title} — ${PROFILE.name}`}
+  description={entry.data.description}
+  alternateHref={alternateHref}
+  writingItems={writingItems}
+  ogType="article"
+>
+  <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <a
+      href={indexHref}
+      class="font-mono-tech inline-flex items-center gap-1.5 text-xs transition-colors hover:underline"
+      style="color: var(--fg-subtle);"
+    >
+      ← {dict.sections.writing.backToNotes}
+    </a>
+
+    <header class="mt-8 border-b pb-8" style="border-color: var(--border);">
+      <div class="font-mono-tech flex flex-wrap items-center gap-2 text-xs" style="color: var(--fg-subtle);">
+        <time datetime={entry.data.publishedAt.toISOString()}>{formatDate(entry.data.publishedAt)}</time>
+        <span aria-hidden="true">·</span>
+        <span>
+          {entry.data.readingMinutes} {dict.sections.writing.minRead}
+        </span>
+      </div>
+
+      <h1 class="font-display mt-4 text-3xl font-semibold tracking-tight sm:text-4xl" style="color: var(--fg);">
+        {entry.data.title}
+      </h1>
+
+      <p class="mt-4 text-base leading-relaxed" style="color: var(--fg-muted);">
+        {entry.data.description}
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-1.5">
+        {entry.data.tags.map((tag) => (
+          <span
+            class="font-mono-tech rounded border px-2 py-0.5 text-[11px]"
+            style="border-color: var(--border); background-color: var(--bg-subtle); color: var(--fg-muted);"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </header>
+
+    <div class="prose-editorial mt-10">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+title: "Arquitectura Hexagonal Pragmática en Microservicios con Go"
+description: "Cómo aislar los invariantes de dominio de HTTP, gRPC y persistencia en Go sin llenar al equipo de boilerplate innecesario."
+noteSlug: "hexagonal-go-microservices"
+locale: "es"
+publishedAt: 2026-03-14
+readingMinutes: 5
+tags: ["Go", "Hexagonal", "DDD", "Arquitectura"]
+---
+
+La Arquitectura Hexagonal (Puertos y Adaptadores) suele ganar mala fama en proyectos de Go — no porque el patrón falle, sino porque a veces se importa ceremonia pensada para otros ecosistemas dentro de un lenguaje diseñado para la simplicidad.
+
+Aplicada con pragmatismo, el objetivo es concreto: **las reglas de dominio no deben saber si una solicitud llegó por HTTP con Gin o por gRPC, ni si el estado vive en PostgreSQL o MongoDB.**
+
+## Define los puertos junto a quien los consume
+
+En Go, las interfaces pertenecen al consumidor, no a la implementación. Mantener puertos pequeños y enfocados en la capa de aplicación o dominio garantiza que las dependencias apunten hacia adentro y hace que las pruebas unitarias sean directas.
+
+```go
+package shipment
+
+import "context"
+
+// Outbound port owned by the domain/application boundary.
+type Repository interface {
+    FindByID(ctx context.Context, id string) (Aggregate, error)
+    Save(ctx context.Context, agg Aggregate) error
+}
+```
+
+## Tres reglas contra la sobreingeniería
+
+1. **Evita duplicar DTOs si los contratos aún no divergen.** Agrega representaciones separadas solo cuando el esquema de transporte o base de datos evolucione de forma independiente al dominio.
+2. **Mantén los handlers predecibles.** Un handler de Gin o gRPC solo debe decodificar entrada, validar forma de transporte, invocar un caso de uso y traducir errores de dominio a códigos de estado.
+3. **Conecta dependencias explícitamente en `main`.** La inyección por constructor en la raíz de composición deja visible todo el grafo sin contenedores mágicos.
+
+## El valor real a escala de equipo
+
+Cuando varios ingenieros mantienen múltiples microservicios, tener fronteras predecibles reduce el tiempo de onboarding, centra los code reviews en invariantes de negocio y permite cambiar infraestructura (por ejemplo, exponer gRPC o incorporar caché en Redis) sin reescribir el núcleo.

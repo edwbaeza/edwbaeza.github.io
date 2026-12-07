@@ -1,0 +1,35 @@
+---
+import type { Locale } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
+import { t } from '@/i18n/translations';
+import { withBase } from '@/lib/url';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t py-8" style="border-color: var(--border);">
+  <div
+    class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 text-xs sm:flex-row sm:items-center sm:px-6 lg:px-8"
+    style="color: var(--fg-subtle);"
+  >
+    <div class="font-mono-tech">
+      © {year} {dict.footer.rights} · {PROFILE.location.short}
+    </div>
+    <div class="flex flex-wrap items-center gap-4">
+      <span>{dict.footer.builtWith}</span>
+      <a
+        href={withBase('/rss.xml')}
+        class="font-mono-tech transition-colors hover:underline"
+        style="color: var(--fg-muted);"
+      >
+        RSS
+      </a>
+    </div>
+  </div>
+</footer>

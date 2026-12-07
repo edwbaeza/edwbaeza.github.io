@@ -1,61 +1,33 @@
 {
-  "homepage": "https://edwbaeza.github.io/blog/",
-  "name": "blog",
-  "version": "0.1.0",
+  "name": "edwin-baeza-site",
+  "type": "module",
+  "version": "2.0.0",
   "private": true,
-  "dependencies": {
-    "@craco/craco": "^5.9.0",
-    "@testing-library/jest-dom": "^5.11.9",
-    "@testing-library/react": "^11.2.5",
-    "@testing-library/user-event": "^12.8.3",
-    "axios": "^0.21.1",
-    "intersection-observer": "^0.12.0",
-    "react": "^17.0.1",
-    "react-dom": "^17.0.1",
-    "react-ga": "^3.3.0",
-    "react-helmet": "^6.1.0",
-    "react-icons": "^4.2.0",
-    "react-live-clock": "^5.2.0",
-    "react-scripts": "^1.1.5",
-    "react-scroll": "^1.8.2",
-    "styled-components": "^5.2.1",
-    "web-vitals": "^1.1.1"
-  },
+  "description": "Personal engineering portfolio and technical notes of Edwin Baeza.",
+  "homepage": "https://edwbaeza.github.io/blog/",
   "scripts": {
-    "start": "craco start",
-    "build": "craco build",
-    "test": "craco test",
-    "eject": "react-scripts eject",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d build",
-    "lint": "standard"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
-  "eslintConfig": {
-    "extends": [
-      "./node_modules/standard/eslintrc.json"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/jetbrains-mono": "^5.2.5",
+    "@fontsource-variable/space-grotesk": "^5.2.5",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^7.4.14",
+    "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss7-compat": "^2.0.3",
-    "autoprefixer": "^9.8.6",
-    "eslint": "^7.22.0",
-    "eslint-config-prettier": "^8.1.0",
-    "eslint-plugin-prettier": "^3.3.1",
-    "eslint-plugin-react": "^7.22.0",
-    "gh-pages": "^1.1.0",
-    "postcss": "^7.0.35",
-    "prettier": "^2.2.1",
-    "tailwindcss": "npm:@tailwindcss/postcss7-compat@^2.0.3"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }

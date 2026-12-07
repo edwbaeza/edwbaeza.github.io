@@ -1,0 +1,17 @@
+---
+import type { GetStaticPaths } from 'astro';
+import WritingDetailPage from '@/components/WritingDetailPage.astro';
+import { getWritingByLocale } from '@/lib/writing';
+
+export const getStaticPaths = (async () => {
+  const posts = await getWritingByLocale('es');
+  return posts.map((entry) => ({
+    params: { slug: entry.data.noteSlug },
+    props: { entry },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props;
+---
+
+<WritingDetailPage locale="es" entry={entry} />

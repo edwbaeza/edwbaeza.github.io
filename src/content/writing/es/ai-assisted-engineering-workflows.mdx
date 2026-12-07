@@ -1,0 +1,37 @@
+---
+title: "Flujos de Ingeniería Asistidos por IA: MCP, Skills y Agentes en Rust"
+description: "Pasar de prompts aislados a herramientas repetibles construidas con contratos MCP, Skills versionadas, subagentes y Rig en Rust."
+noteSlug: "ai-assisted-engineering-workflows"
+locale: "es"
+publishedAt: 2026-06-08
+readingMinutes: 6
+tags: ["IA en Ingeniería", "MCP", "Rust", "Agentes"]
+---
+
+El prompting improvisado ayuda a un desarrollador a escribir una función más rápido, pero se degrada cuando escala a un equipo completo: el contexto se pierde, los estándares se diluyen y los resultados dejan de ser consistentes.
+
+Tratar la asistencia con IA como **arquitectura de software** —y no solo como un chat— cambia por completo el resultado.
+
+## Los cuatro bloques base
+
+- **Skills (Estándares Codificados):** Instrucciones versionadas que definen cómo el equipo estructura pruebas, diseña puertos, documenta y revisa cambios.
+- **MCP (Model Context Protocol):** Contratos tipados de herramientas que dan a los agentes acceso controlado y auditable a contexto estructural sin saturar prompts manualmente.
+- **Topologías de Subagentes:** Separar exploración, implementación y verificación en contextos acotados evita ruido acumulado y eleva la precisión.
+- **Enfoque Multi-LLM:** Elegir el modelo adecuado según la tarea (Claude, Codex, OpenCode y modelos ligeros): razonamiento profundo para diseño y modelos rápidos para tareas mecánicas.
+
+## Por qué construir agentes propios en Rust con Rig
+
+Cuando un flujo necesita orquestación determinista, arranque instantáneo y bajo consumo en CLI o CI, las interfaces genéricas se quedan cortas. Construir agentes especializados en **Rust** con **Rig** aporta seguridad en tiempo de compilación sobre los esquemas de herramientas y ejecución predecible.
+
+```rust
+// Conceptual Rig agent contract with explicit tool boundary
+let agent = client
+    .agent("claude-sonnet")
+    .preamble("Audit repository boundaries against Hexagonal Architecture rules.")
+    .tool(CodebaseSearchTool::new(workspace_root))
+    .build();
+```
+
+## Los límites bien diseñados superan la autonomía ciega
+
+Los agentes más útiles en ingeniería no son los que tienen permisos sin freno, sino los que operan respaldados por tipado estricto, pruebas automáticas y puntos claros de revisión humana.

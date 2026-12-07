@@ -1,0 +1,256 @@
+---
+import type { Locale } from '@/data/profile';
+import { PROFILE } from '@/data/profile';
+import { t } from '@/i18n/translations';
+import { withBase } from '@/lib/url';
+import type { CommandWritingItem } from '@/lib/writing';
+
+interface Props {
+  locale: Locale;
+  alternateHref: string;
+  writingItems: CommandWritingItem[];
+}
+
+const { locale, alternateHref, writingItems } = Astro.props;
+const dict = t(locale);
+const homeHref = locale === 'en' ? withBase('/') : withBase('/es/');
+const writingHref = locale === 'en' ? withBase('/writing/') : withBase('/es/writing/');
+
+interface PaletteCommand {
+  id: string;
+  label: string;
+  group: string;
+  keywords: string;
+  type: 'link' | 'external' | 'action';
+  target: string;
+}
+
+const commands: PaletteCommand[] = [
+  { id: 'nav-focus', label: dict.nav.focus, group: dict.commandPalette.groups.navigate, keywords: 'focus pillars architecture', type: 'link', target: `${homeHref}#focus` },
+  { id: 'nav-exp', label: dict.nav.experience, group: dict.commandPalette.groups.navigate, keywords: 'experience career cv history 99minutos meru', type: 'link', target: `${homeHref}#experience` },
+  { id: 'nav-stack', label: dict.nav.stack, group: dict.commandPalette.groups.navigate, keywords: 'stack skills go rust mcp react typescript', type: 'link', target: `${homeHref}#stack` },
+  { id: 'nav-projects', label: dict.nav.projects, group: dict.commandPalette.groups.navigate, keywords: 'open source github repositories code', type: 'link', target: `${homeHref}#projects` },
+  { id: 'nav-writing', label: dict.nav.writing, group: dict.commandPalette.groups.navigate, keywords: 'writing blog notes articles mdx', type: 'link', target: writingHref },
+  { id: 'nav-contact', label: dict.nav.contact, group: dict.commandPalette.groups.navigate, keywords: 'contact email connect', type: 'link', target: `${homeHref}#contact` },
+  ...writingItems.map((note, idx) => ({
+    id: `note-${idx}`,
+    label: note.title,
+    group: dict.commandPalette.groups.writing,
+    keywords: note.tags.join(' '),
+    type: 'link' as const,
+    target: note.href,
+  })),
+  { id: 'act-email', label: dict.commandPalette.actions.copyEmail, group: dict.commandPalette.groups.actions, keywords: 'copy email mailto contact', type: 'action', target: 'copy-email' },
+  { id: 'act-theme', label: dict.commandPalette.actions.toggleTheme, group: dict.commandPalette.groups.actions, keywords: 'theme dark light color mode', type: 'action', target: 'toggle-theme' },
+  { id: 'act-lang', label: dict.commandPalette.actions.switchLanguage, group: dict.commandPalette.groups.actions, keywords: 'language locale english spanish idioma', type: 'link', target: alternateHref },
+  { id: 'act-gh', label: dict.commandPalette.actions.openGithub, group: dict.commandPalette.groups.actions, keywords: 'github repos code', type: 'external', target: PROFILE.links.github },
+  { id: 'act-li', label: dict.commandPalette.actions.openLinkedin, group: dict.commandPalette.groups.actions, keywords: 'linkedin profile network', type: 'external', target: PROFILE.links.linkedin },
+];
+---
+
+<div
+  id="command-palette"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/60 px-4 pt-[14vh] backdrop-blur-sm"
+  role="dialog"
+  aria-modal="true"
+  aria-label={dict.nav.commandHint}
+  data-email={PROFILE.email}
+  data-empty-text={dict.commandPalette.empty}
+>
+  <div
+    class="surface-card w-full max-w-lg overflow-hidden rounded-xl shadow-2xl"
+    style="border-color: var(--border-strong);"
+  >
+    <div class="flex items-center gap-3 border-b px-4 py-3" style="border-color: var(--border);">
+      <span class="font-mono-tech text-xs" style="color: var(--accent);">›</span>
+      <input
+        id="command-input"
+        type="text"
+        autocomplete="off"
+        placeholder={dict.commandPalette.placeholder}
+        class="w-full bg-transparent text-sm outline-none placeholder:text-[var(--fg-subtle)]"
+        style="color: var(--fg);"
+      />
+      <kbd
+        class="font-mono-tech rounded border px-1.5 py-0.5 text-[10px]"
+        style="border-color: var(--border); color: var(--fg-subtle);"
+      >
+        ESC
+      </kbd>
+    </div>
+
+    <ul id="command-list" class="max-h-80 overflow-y-auto p-2" role="listbox">
+      {
+        commands.map((cmd, index) => (
+          <li
+            role="option"
+            aria-selected={index === 0 ? 'true' : 'false'}
+            data-command-item
+            data-label={cmd.label.toLowerCase()}
+            data-keywords={cmd.keywords.toLowerCase()}
+            data-type={cmd.type}
+            data-target={cmd.target}
+            class:list={[
+              'flex cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors',
+              index === 0 ? 'cmd-active' : 'cmd-idle',
+            ]}
+          >
+            <span class="truncate">{cmd.label}</span>
+            <span class="font-mono-tech ml-3 shrink-0 text-[10px] uppercase tracking-wider" style="color: var(--fg-subtle);">
+              {cmd.group}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div
+      id="command-empty"
+      class="hidden px-4 py-8 text-center text-xs"
+      style="color: var(--fg-subtle);"
+    >
+      {dict.commandPalette.empty}
+    </div>
+
+    <div
+      class="font-mono-tech flex items-center justify-between border-t px-4 py-2 text-[10px]"
+      style="border-color: var(--border); background-color: var(--bg-subtle); color: var(--fg-subtle);"
+    >
+      <span>{dict.commandPalette.footerHint}</span>
+      <span>⌘K</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cmd-active {
+    background-color: var(--accent-soft);
+    color: var(--fg);
+  }
+  .cmd-idle {
+    background-color: transparent;
+    color: var(--fg-muted);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('command-palette');
+    const input = document.getElementById('command-input');
+    const list = document.getElementById('command-list');
+    const emptyEl = document.getElementById('command-empty');
+    if (!dialog || !(input instanceof HTMLInputElement) || !list || !emptyEl) return;
+
+    const allItems = Array.from(list.querySelectorAll('[data-command-item]'));
+    let activeIndex = 0;
+
+    const getVisibleItems = () => allItems.filter((el) => !el.classList.contains('hidden'));
+
+    const highlight = (index) => {
+      const visible = getVisibleItems();
+      if (visible.length === 0) return;
+      activeIndex = ((index % visible.length) + visible.length) % visible.length;
+      visible.forEach((el, idx) => {
+        const isCurrent = idx === activeIndex;
+        el.setAttribute('aria-selected', String(isCurrent));
+        el.classList.toggle('cmd-active', isCurrent);
+        el.classList.toggle('cmd-idle', !isCurrent);
+        if (isCurrent) el.scrollIntoView({ block: 'nearest' });
+      });
+    };
+
+    const filter = (query) => {
+      const q = query.trim().toLowerCase();
+      let count = 0;
+      allItems.forEach((el) => {
+        const label = el.getAttribute('data-label') || '';
+        const keywords = el.getAttribute('data-keywords') || '';
+        const matches = !q || label.includes(q) || keywords.includes(q);
+        el.classList.toggle('hidden', !matches);
+        if (matches) count++;
+      });
+      emptyEl.classList.toggle('hidden', count > 0);
+      list.classList.toggle('hidden', count === 0);
+      highlight(0);
+    };
+
+    const close = () => {
+      dialog.classList.add('hidden');
+      dialog.classList.remove('flex');
+      input.value = '';
+      filter('');
+    };
+
+    const open = () => {
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+      filter('');
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const execute = (el) => {
+      const type = el.getAttribute('data-type');
+      const target = el.getAttribute('data-target');
+      close();
+      if (!target) return;
+
+      if (type === 'link') {
+        window.location.href = target;
+      } else if (type === 'external') {
+        window.open(target, '_blank', 'noopener,noreferrer');
+      } else if (type === 'action') {
+        if (target === 'toggle-theme' && typeof window.__ebToggleTheme === 'function') {
+          window.__ebToggleTheme();
+        } else if (target === 'copy-email') {
+          const email = dialog.getAttribute('data-email');
+          if (email && navigator.clipboard) {
+            navigator.clipboard.writeText(email).catch(() => {});
+          }
+        }
+      }
+    };
+
+    document.querySelectorAll('[data-open-command]').forEach((btn) => {
+      btn.addEventListener('click', open);
+    });
+
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) close();
+    });
+
+    allItems.forEach((el) => {
+      el.addEventListener('click', () => execute(el));
+      el.addEventListener('pointerenter', () => {
+        const idx = getVisibleItems().indexOf(el);
+        if (idx >= 0) highlight(idx);
+      });
+    });
+
+    input.addEventListener('input', () => filter(input.value));
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.classList.contains('hidden')) open();
+        else close();
+        return;
+      }
+      if (dialog.classList.contains('hidden')) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlight(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlight(activeIndex - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const visible = getVisibleItems();
+        if (visible[activeIndex]) execute(visible[activeIndex]);
+      }
+    });
+  })();
+</script>

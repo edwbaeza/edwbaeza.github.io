@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/url';
+---
+
+<BaseLayout
+  locale="en"
+  title="404 — Edwin Baeza"
+  description="Page not found."
+  alternateHref={withBase('/es/')}
+>
+  <section class="mx-auto flex min-h-[65vh] max-w-3xl flex-col items-start justify-center px-4 py-20 sm:px-6 lg:px-8">
+    <p class="font-mono-tech text-xs tracking-wider" style="color: var(--accent);">
+      ERR_404 / NOT_FOUND
+    </p>
+    <h1 class="font-display mt-3 text-4xl font-semibold tracking-tight sm:text-5xl" style="color: var(--fg);">
+      Route not found.
+    </h1>
+    <p class="mt-4 text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted);">
+      The page you requested does not exist or has moved after the site redesign.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={withBase('/')}
+        class="rounded-lg px-4 py-2.5 text-sm font-medium"
+        style="background-color: var(--fg); color: var(--bg);"
+      >
+        Back to Home (EN)
+      </a>
+      <a
+        href={withBase('/es/')}
+        class="rounded-lg border px-4 py-2.5 text-sm font-medium"
+        style="border-color: var(--border-strong); color: var(--fg);"
+      >
+        Ir al Inicio (ES)
+      </a>
+    </div>
+  </section>
+</BaseLayout>
