@@ -11,7 +11,6 @@ export interface Dictionary {
     focus: string;
     experience: string;
     stack: string;
-    projects: string;
     writing: string;
     contact: string;
     commandHint: string;
@@ -25,28 +24,14 @@ export interface Dictionary {
     secondaryCta: string;
     copyEmail: string;
     emailCopied: string;
-    blueprintLabel: string;
-    localTime: string;
   };
   sections: {
-    focus: { index: string; title: string; subtitle: string };
-    experience: { index: string; title: string; subtitle: string; educationLabel: string };
-    stack: { index: string; title: string; subtitle: string; allFilter: string };
-    projects: {
-      index: string;
-      title: string;
-      subtitle: string;
-      allFilter: string;
-      viewAllGithub: string;
-      liveLabel: string;
-      codeLabel: string;
-      updatedLabel: string;
-      noDescription: string;
-    };
+    focus: { index: string; title: string };
+    experience: { index: string; title: string; educationLabel: string };
+    stack: { index: string; title: string; allFilter: string };
     writing: {
       index: string;
       title: string;
-      subtitle: string;
       readNote: string;
       allNotes: string;
       backToNotes: string;
@@ -57,7 +42,6 @@ export interface Dictionary {
     contact: {
       index: string;
       title: string;
-      subtitle: string;
       emailButton: string;
       copyButton: string;
       copiedToast: string;
@@ -81,7 +65,6 @@ export interface Dictionary {
     footerHint: string;
   };
   footer: {
-    builtWith: string;
     rights: string;
   };
 }
@@ -91,106 +74,80 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
     meta: {
       siteTitle: 'Edwin Baeza — Technical Lead & Software Engineer',
       siteDescription:
-        'Technical Lead & Software Engineer with 8+ years specializing in Go distributed systems, Hexagonal Architecture, React/TypeScript, and AI-assisted engineering workflows.',
-      writingTitle: 'Engineering Notes — Edwin Baeza',
+        'Technical Lead & Software Engineer. 8+ years in Go distributed systems, React/TypeScript, and AI-assisted engineering.',
+      writingTitle: 'Notes — Edwin Baeza',
       writingDescription:
-        'Architecture notes on distributed systems, Hexagonal Go services, and AI-assisted engineering workflows.',
+        'Engineering notes on distributed systems, Go architecture, and AI-assisted workflows.',
     },
     nav: {
       focus: 'Focus',
       experience: 'Experience',
       stack: 'Stack',
-      projects: 'Open Source',
-      writing: 'Writing',
+      writing: 'Notes',
       contact: 'Connect',
       commandHint: 'Command menu',
       switchLocaleLabel: 'Cambiar a Español',
-      toggleThemeLabel: 'Toggle color theme',
+      toggleThemeLabel: 'Toggle theme',
       skipToContent: 'Skip to content',
     },
     hero: {
-      kicker: 'Technical Lead · Distributed Systems & AI Workflows',
-      primaryCta: 'Explore work',
-      secondaryCta: 'Read notes',
+      kicker: 'Technical Lead · Software Engineer',
+      primaryCta: 'Get in touch',
+      secondaryCta: 'Notes',
       copyEmail: 'Copy email',
-      emailCopied: 'Email copied',
-      blueprintLabel: 'Interactive systems blueprint',
-      localTime: 'Local time',
+      emailCopied: 'Copied',
     },
     sections: {
       focus: {
         index: '01 / FOCUS',
-        title: 'Where systems engineering meets agentic workflows.',
-        subtitle:
-          'Four domains I operate in daily — from resilient Go backends and engineering standards to custom Rust agents.',
+        title: 'Core domains',
       },
       experience: {
         index: '02 / EXPERIENCE',
-        title: 'Career trajectory',
-        subtitle:
-          'Over 8 years progressing from data pipelines and backend engineering into technical leadership across distributed teams.',
+        title: 'Trajectory',
         educationLabel: 'Education',
       },
       stack: {
-        index: '03 / ARCHITECTURE & STACK',
-        title: 'Capabilities matrix',
-        subtitle:
-          'Tools and architectural disciplines grouped by domain — chosen for clarity, throughput, and long-term maintainability.',
-        allFilter: 'All domains',
-      },
-      projects: {
-        index: '04 / OPEN SOURCE',
-        title: 'Public repositories',
-        subtitle:
-          'Automatically synced from GitHub at build time. Filter by language to explore code and experiments.',
+        index: '03 / STACK',
+        title: 'Capabilities',
         allFilter: 'All',
-        viewAllGithub: 'View full GitHub profile',
-        liveLabel: 'Live',
-        codeLabel: 'Source',
-        updatedLabel: 'Updated',
-        noDescription: 'Public repository on GitHub.',
       },
       writing: {
-        index: '05 / WRITING',
-        title: 'Engineering notes',
-        subtitle:
-          'Concise essays on backend architecture, Go services, and practical AI-assisted software engineering.',
-        readNote: 'Read note',
+        index: '04 / NOTES',
+        title: 'Writing',
+        readNote: 'Read',
         allNotes: 'All notes',
-        backToNotes: 'All engineering notes',
-        backHome: 'Back to home',
-        minRead: 'min read',
-        rssLabel: 'RSS Feed',
+        backToNotes: 'All notes',
+        backHome: 'Home',
+        minRead: 'min',
+        rssLabel: 'RSS',
       },
       contact: {
-        index: '06 / CONNECT',
-        title: 'Let’s talk engineering.',
-        subtitle:
-          'Interested in distributed systems, AI-assisted engineering workflows, or technical leadership? Reach out directly.',
-        emailButton: 'Send email',
-        copyButton: 'Copy address',
-        copiedToast: 'Copied to clipboard',
+        index: '05 / CONNECT',
+        title: 'Let’s talk.',
+        emailButton: 'Email',
+        copyButton: 'Copy',
+        copiedToast: 'Copied',
       },
     },
     commandPalette: {
-      placeholder: 'Jump to section, note, or action...',
-      empty: 'No matching commands.',
+      placeholder: 'Search sections, notes, or actions...',
+      empty: 'No matches.',
       groups: {
         navigate: 'Navigate',
-        writing: 'Engineering Notes',
-        actions: 'Quick Actions',
+        writing: 'Notes',
+        actions: 'Actions',
       },
       actions: {
-        copyEmail: 'Copy email address',
-        toggleTheme: 'Toggle dark / light theme',
-        switchLanguage: 'Switch language to Español',
-        openGithub: 'Open GitHub (@EdwBaeza)',
-        openLinkedin: 'Open LinkedIn profile',
+        copyEmail: 'Copy email',
+        toggleTheme: 'Toggle theme',
+        switchLanguage: 'Switch to Español',
+        openGithub: 'GitHub',
+        openLinkedin: 'LinkedIn',
       },
       footerHint: '↑↓ navigate · ↵ select · esc close',
     },
     footer: {
-      builtWith: 'Built with Astro, TypeScript & Tailwind · Deployed via GitHub Actions',
       rights: 'Edwin Baeza',
     },
   },
@@ -198,106 +155,80 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
     meta: {
       siteTitle: 'Edwin Baeza — Technical Lead e Ingeniero de Software',
       siteDescription:
-        'Technical Lead e Ingeniero de Software con más de 8 años de experiencia en sistemas distribuidos en Go, Arquitectura Hexagonal, React/TypeScript y flujos de ingeniería asistidos por IA.',
-      writingTitle: 'Notas de Ingeniería — Edwin Baeza',
+        'Technical Lead e Ingeniero de Software. 8+ años en sistemas distribuidos en Go, React/TypeScript e ingeniería con IA.',
+      writingTitle: 'Notas — Edwin Baeza',
       writingDescription:
-        'Notas técnicas sobre sistemas distribuidos, servicios hexagonales en Go y flujos de ingeniería asistidos por IA.',
+        'Notas técnicas sobre sistemas distribuidos, arquitectura en Go y flujos de ingeniería con IA.',
     },
     nav: {
       focus: 'Enfoque',
       experience: 'Experiencia',
       stack: 'Stack',
-      projects: 'Open Source',
       writing: 'Notas',
       contact: 'Contacto',
-      commandHint: 'Paleta de comandos',
+      commandHint: 'Comandos',
       switchLocaleLabel: 'Switch to English',
-      toggleThemeLabel: 'Cambiar tema de color',
+      toggleThemeLabel: 'Cambiar tema',
       skipToContent: 'Ir al contenido',
     },
     hero: {
-      kicker: 'Technical Lead · Sistemas Distribuidos y Flujos con IA',
-      primaryCta: 'Ver trayectoria',
-      secondaryCta: 'Leer notas',
+      kicker: 'Technical Lead · Ingeniero de Software',
+      primaryCta: 'Contacto',
+      secondaryCta: 'Notas',
       copyEmail: 'Copiar correo',
-      emailCopied: 'Correo copiado',
-      blueprintLabel: 'Plano interactivo de sistemas',
-      localTime: 'Hora local',
+      emailCopied: 'Copiado',
     },
     sections: {
       focus: {
         index: '01 / ENFOQUE',
-        title: 'Donde la ingeniería de sistemas se une a los flujos agénticos.',
-        subtitle:
-          'Cuatro áreas en las que trabajo a diario — desde backends resilientes en Go y estándares de equipo hasta agentes propios en Rust.',
+        title: 'Áreas clave',
       },
       experience: {
         index: '02 / EXPERIENCIA',
-        title: 'Trayectoria profesional',
-        subtitle:
-          'Más de 8 años evolucionando desde pipelines de datos e ingeniería backend hacia el liderazgo técnico en equipos distribuidos.',
+        title: 'Trayectoria',
         educationLabel: 'Formación',
       },
       stack: {
-        index: '03 / ARQUITECTURA Y STACK',
-        title: 'Matriz de capacidades',
-        subtitle:
-          'Herramientas y disciplinas agrupadas por dominio — elegidas por claridad, rendimiento y mantenibilidad.',
-        allFilter: 'Todos los dominios',
-      },
-      projects: {
-        index: '04 / OPEN SOURCE',
-        title: 'Repositorios públicos',
-        subtitle:
-          'Sincronizados automáticamente desde GitHub en tiempo de build. Filtra por lenguaje para explorar el código.',
-        allFilter: 'Todos',
-        viewAllGithub: 'Ver perfil completo en GitHub',
-        liveLabel: 'Demo',
-        codeLabel: 'Código',
-        updatedLabel: 'Actualizado',
-        noDescription: 'Repositorio público en GitHub.',
+        index: '03 / STACK',
+        title: 'Capacidades',
+        allFilter: 'Todo',
       },
       writing: {
-        index: '05 / NOTAS',
-        title: 'Notas de ingeniería',
-        subtitle:
-          'Artículos breves sobre arquitectura backend, servicios en Go e ingeniería de software asistida por IA.',
-        readNote: 'Leer nota',
-        allNotes: 'Todas las notas',
-        backToNotes: 'Todas las notas de ingeniería',
-        backHome: 'Volver al inicio',
-        minRead: 'min de lectura',
-        rssLabel: 'Feed RSS',
+        index: '04 / NOTAS',
+        title: 'Escritos',
+        readNote: 'Leer',
+        allNotes: 'Ver todas',
+        backToNotes: 'Todas las notas',
+        backHome: 'Inicio',
+        minRead: 'min',
+        rssLabel: 'RSS',
       },
       contact: {
-        index: '06 / CONTACTO',
-        title: 'Hablemos de ingeniería.',
-        subtitle:
-          '¿Te interesan los sistemas distribuidos, los flujos de ingeniería con IA o el liderazgo técnico? Escríbeme directo.',
-        emailButton: 'Enviar correo',
-        copyButton: 'Copiar correo',
-        copiedToast: 'Copiado al portapapeles',
+        index: '05 / CONTACTO',
+        title: 'Hablemos.',
+        emailButton: 'Correo',
+        copyButton: 'Copiar',
+        copiedToast: 'Copiado',
       },
     },
     commandPalette: {
-      placeholder: 'Ir a sección, nota o acción...',
-      empty: 'Sin comandos coincidentes.',
+      placeholder: 'Buscar secciones, notas o acciones...',
+      empty: 'Sin resultados.',
       groups: {
         navigate: 'Navegar',
-        writing: 'Notas de Ingeniería',
-        actions: 'Acciones Rápidas',
+        writing: 'Notas',
+        actions: 'Acciones',
       },
       actions: {
-        copyEmail: 'Copiar dirección de correo',
-        toggleTheme: 'Cambiar tema oscuro / claro',
-        switchLanguage: 'Switch language to English',
-        openGithub: 'Abrir GitHub (@EdwBaeza)',
-        openLinkedin: 'Abrir perfil de LinkedIn',
+        copyEmail: 'Copiar correo',
+        toggleTheme: 'Cambiar tema',
+        switchLanguage: 'Switch to English',
+        openGithub: 'GitHub',
+        openLinkedin: 'LinkedIn',
       },
-      footerHint: '↑↓ navegar · ↵ seleccionar · esc cerrar',
+      footerHint: '↑↓ navegar · ↵ abrir · esc cerrar',
     },
     footer: {
-      builtWith: 'Construido con Astro, TypeScript y Tailwind · Desplegado con GitHub Actions',
       rights: 'Edwin Baeza',
     },
   },

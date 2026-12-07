@@ -11,39 +11,36 @@ const { locale } = Astro.props;
 const dict = t(locale);
 ---
 
-<section id="focus" class="scroll-mt-20 border-b py-20 sm:py-24" style="border-color: var(--border);">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl" data-reveal>
+<section id="focus" class="scroll-mt-20 border-b py-16 sm:py-20" style="border-color: var(--border);">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div data-reveal>
       <p class="font-mono-tech text-xs tracking-wider" style="color: var(--accent);">
         {dict.sections.focus.index}
       </p>
-      <h2 class="font-display mt-3 text-2xl font-semibold tracking-tight sm:text-3xl" style="color: var(--fg);">
+      <h2 class="font-display mt-2.5 text-2xl font-semibold tracking-tight sm:text-3xl" style="color: var(--fg);">
         {dict.sections.focus.title}
       </h2>
-      <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted);">
-        {dict.sections.focus.subtitle}
-      </p>
     </div>
 
-    <div class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
       {
         FOCUS_PILLARS.map((pillar) => (
-          <article data-reveal class="surface-card surface-card-interactive flex flex-col justify-between rounded-xl p-6">
+          <article data-reveal class="surface-card surface-card-interactive flex flex-col justify-between rounded-xl p-5 sm:p-6">
             <div>
               <div class="flex items-center justify-between">
-                <span class="font-mono-tech text-xs" style="color: var(--accent);">
+                <span class="font-mono-tech text-[11px]" style="color: var(--accent);">
                   {pillar.index}
                 </span>
                 <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--border-strong);"></span>
               </div>
-              <h3 class="font-display mt-4 text-lg font-semibold tracking-tight" style="color: var(--fg);">
+              <h3 class="font-display mt-3 text-base font-semibold tracking-tight sm:text-lg" style="color: var(--fg);">
                 {pillar.title[locale]}
               </h3>
-              <p class="mt-2.5 text-sm leading-relaxed" style="color: var(--fg-muted);">
+              <p class="mt-2 text-sm leading-relaxed" style="color: var(--fg-muted);">
                 {pillar.summary[locale]}
               </p>
             </div>
-            <div class="mt-6 flex flex-wrap gap-1.5">
+            <div class="mt-5 flex flex-wrap gap-1.5">
               {pillar.tags.map((tag) => (
                 <span
                   class="font-mono-tech rounded-md border px-2 py-0.5 text-[11px]"

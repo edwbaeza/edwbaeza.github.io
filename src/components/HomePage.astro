@@ -5,10 +5,8 @@ import Hero from '@/components/Hero.astro';
 import FocusSection from '@/components/FocusSection.astro';
 import ExperienceSection from '@/components/ExperienceSection.astro';
 import StackMatrix from '@/components/StackMatrix.astro';
-import ProjectsSection from '@/components/ProjectsSection.astro';
 import WritingSection from '@/components/WritingSection.astro';
 import ContactSection from '@/components/ContactSection.astro';
-import { getPublicRepositories } from '@/lib/github';
 import { getWritingByLocale, toCommandWritingItems } from '@/lib/writing';
 import { withBase } from '@/lib/url';
 
@@ -19,11 +17,7 @@ interface Props {
 const { locale } = Astro.props;
 const alternateHref = locale === 'en' ? withBase('/es/') : withBase('/');
 
-const [{ repos }, posts] = await Promise.all([
-  getPublicRepositories(9),
-  getWritingByLocale(locale),
-]);
-
+const posts = await getWritingByLocale(locale);
 const writingItems = toCommandWritingItems(locale, posts);
 ---
 
@@ -32,7 +26,6 @@ const writingItems = toCommandWritingItems(locale, posts);
   <FocusSection locale={locale} />
   <ExperienceSection locale={locale} />
   <StackMatrix locale={locale} />
-  <ProjectsSection locale={locale} repos={repos} />
   <WritingSection locale={locale} posts={posts.slice(0, 4)} />
   <ContactSection locale={locale} />
 </BaseLayout>

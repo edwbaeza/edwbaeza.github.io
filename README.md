@@ -23,7 +23,7 @@ npm run preview  # Preview production build locally
 
 ## Updating Content
 
-- **Profile, experience, capabilities & blueprint:** Edit `src/data/profile.ts`
+- **Profile, experience & capabilities:** Edit `src/data/profile.ts`
 - **UI copy (EN/ES):** Edit `src/i18n/translations.ts`
 - **Engineering notes:** Add matching MDX files under `src/content/writing/en/` and `src/content/writing/es/` with the same `noteSlug`
 

@@ -4,7 +4,6 @@ import { PROFILE } from '@/data/profile';
 import { t } from '@/i18n/translations';
 import { withBase } from '@/lib/url';
 import HeroCanvas from '@/components/HeroCanvas.astro';
-import SystemsBlueprint from '@/components/SystemsBlueprint.astro';
 
 interface Props {
   locale: Locale;
@@ -16,108 +15,119 @@ const writingHref = locale === 'en' ? withBase('/writing/') : withBase('/es/writ
 ---
 
 <section class="hero-ambient relative overflow-hidden border-b" style="border-color: var(--border);">
-  <div class="bg-dot-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+  <div class="bg-dot-grid pointer-events-none absolute inset-0 opacity-55" aria-hidden="true"></div>
   <HeroCanvas />
 
-  <div class="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-      <!-- Left column: Editorial headline and positioning -->
-      <div class="lg:col-span-6">
-        <div
-          class="font-mono-tech inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px]"
-          style="border-color: var(--accent-border); background-color: var(--accent-soft); color: var(--accent);"
+  <div class="relative mx-auto max-w-5xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8 lg:py-36">
+    <div class="max-w-3xl">
+      <div
+        class="font-mono-tech inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px]"
+        style="border-color: var(--accent-border); background-color: var(--accent-soft); color: var(--accent);"
+      >
+        <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);"></span>
+        <span>{dict.hero.kicker}</span>
+      </div>
+
+      <h1
+        class="font-display mt-7 text-4xl font-semibold tracking-tight sm:text-6xl lg:text-[4.25rem] lg:leading-[1.03]"
+        style="color: var(--fg);"
+      >
+        {
+          locale === 'en' ? (
+            <>
+              <span class="text-accent-gradient">Distributed systems</span> &amp; AI engineering.
+            </>
+          ) : (
+            <>
+              <span class="text-accent-gradient">Sistemas distribuidos</span> e ingeniería con IA.
+            </>
+          )
+        }
+      </h1>
+
+      <p class="mt-6 max-w-xl text-base leading-relaxed sm:text-lg" style="color: var(--fg-muted);">
+        {PROFILE.subheadline[locale]}
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <a
+          href="#contact"
+          class="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:opacity-95"
+          style="background-color: var(--fg); color: var(--bg);"
         >
-          <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);"></span>
-          <span>{dict.hero.kicker}</span>
-        </div>
+          <span>{dict.hero.primaryCta}</span>
+          <span aria-hidden="true">→</span>
+        </a>
 
-        <h1
-          class="font-display mt-6 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-[3.4rem] lg:leading-[1.04]"
-          style="color: var(--fg);"
+        <a
+          href={writingHref}
+          class="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-emerald-500/50"
+          style="background-color: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg);"
         >
-          {
-            locale === 'en' ? (
-              <>
-                Architecting <span class="text-accent-gradient">distributed systems</span> and AI-assisted engineering workflows.
-              </>
-            ) : (
-              <>
-                Diseñando <span class="text-accent-gradient">sistemas distribuidos</span> y flujos de ingeniería asistidos por IA.
-              </>
-            )
-          }
-        </h1>
+          <span>{dict.hero.secondaryCta}</span>
+        </a>
 
-        <p class="mt-6 max-w-xl text-base leading-relaxed sm:text-[1.05rem]" style="color: var(--fg-muted);">
-          {PROFILE.subheadline[locale]}
-        </p>
+        <button
+          type="button"
+          data-copy-email={PROFILE.email}
+          data-copy-label={dict.hero.copyEmail}
+          data-copied-label={dict.hero.emailCopied}
+          class="font-mono-tech inline-flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs transition-colors hover:border-emerald-500/50"
+          style="background-color: transparent; border-color: var(--border); color: var(--fg-muted);"
+        >
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span data-copy-text>{dict.hero.copyEmail}</span>
+        </button>
 
-        <!-- Primary action bar -->
-        <div class="mt-8 flex flex-wrap items-center gap-3">
+        <div class="ml-1 flex items-center gap-2">
           <a
-            href="#experience"
-            class="inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:opacity-95"
-            style="background-color: var(--fg); color: var(--bg);"
+            href={PROFILE.links.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono-tech inline-flex h-10 items-center rounded-lg border px-3 text-xs transition-colors hover:border-emerald-500/50"
+            style="border-color: var(--border); color: var(--fg-muted);"
           >
-            <span>{dict.hero.primaryCta}</span>
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0 6-6m-6 6-6-6"></path>
-            </svg>
+            LinkedIn ↗
           </a>
-
           <a
-            href={writingHref}
-            class="inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:border-emerald-500/50"
-            style="background-color: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg);"
+            href={PROFILE.links.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono-tech inline-flex h-10 items-center rounded-lg border px-3 text-xs transition-colors hover:border-emerald-500/50"
+            style="border-color: var(--border); color: var(--fg-muted);"
           >
-            <span>{dict.hero.secondaryCta}</span>
+            GitHub ↗
           </a>
-
-          <button
-            type="button"
-            data-copy-email={PROFILE.email}
-            data-copy-label={dict.hero.copyEmail}
-            data-copied-label={dict.hero.emailCopied}
-            class="font-mono-tech inline-flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs transition-colors hover:border-emerald-500/50"
-            style="background-color: transparent; border-color: var(--border); color: var(--fg-muted);"
-          >
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span data-copy-text>{dict.hero.copyEmail}</span>
-          </button>
-        </div>
-
-        <!-- Subtle telemetry strip -->
-        <div
-          class="mt-10 grid grid-cols-3 gap-4 border-t pt-6"
-          style="border-color: var(--border);"
-        >
-          <div>
-            <div class="font-display text-xl font-semibold sm:text-2xl" style="color: var(--fg);">8+</div>
-            <div class="font-mono-tech mt-0.5 text-[11px]" style="color: var(--fg-subtle);">
-              {locale === 'en' ? 'Years shipping' : 'Años en producción'}
-            </div>
-          </div>
-          <div>
-            <div class="font-display text-xl font-semibold sm:text-2xl" style="color: var(--fg);">Go · Rust · TS</div>
-            <div class="font-mono-tech mt-0.5 text-[11px]" style="color: var(--fg-subtle);">
-              {locale === 'en' ? 'Systems & Web' : 'Sistemas y Web'}
-            </div>
-          </div>
-          <div>
-            <div class="font-display text-xl font-semibold sm:text-2xl" style="color: var(--fg);">MCP · Rig</div>
-            <div class="font-mono-tech mt-0.5 text-[11px]" style="color: var(--fg-subtle);">
-              {locale === 'en' ? 'Agentic workflows' : 'Flujos agénticos'}
-            </div>
-          </div>
         </div>
       </div>
 
-      <!-- Right column: Interactive systems blueprint -->
-      <div class="lg:col-span-6">
-        <SystemsBlueprint locale={locale} />
+      <div
+        class="mt-14 grid max-w-lg grid-cols-3 gap-6 border-t pt-6"
+        style="border-color: var(--border);"
+      >
+        <div>
+          <div class="font-display text-xl font-semibold sm:text-2xl" style="color: var(--fg);">8+</div>
+          <div class="font-mono-tech mt-0.5 text-[11px]" style="color: var(--fg-subtle);">
+            {locale === 'en' ? 'Years' : 'Años'}
+          </div>
+        </div>
+        <div>
+          <div class="font-display text-xl font-semibold sm:text-2xl" style="color: var(--fg);">Go · Rust · TS</div>
+          <div class="font-mono-tech mt-0.5 text-[11px]" style="color: var(--fg-subtle);">
+            {locale === 'en' ? 'Core stack' : 'Stack base'}
+          </div>
+        </div>
+        <div>
+          <div class="font-display text-xl font-semibold sm:text-2xl" style="color: var(--fg);">
+            {locale === 'en' ? 'Remote' : 'Remoto'}
+          </div>
+          <div class="font-mono-tech mt-0.5 text-[11px]" style="color: var(--fg-subtle);">
+            {PROFILE.location.short}
+          </div>
+        </div>
       </div>
     </div>
   </div>

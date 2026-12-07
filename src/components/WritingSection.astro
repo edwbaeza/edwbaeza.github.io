@@ -18,26 +18,22 @@ const formatDate = (date: Date) =>
   new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-MX', {
     year: 'numeric',
     month: 'short',
-    day: 'numeric',
   }).format(date);
 
 const noteHref = (slug: string) =>
   locale === 'en' ? withBase(`/writing/${slug}/`) : withBase(`/es/writing/${slug}/`);
 ---
 
-<section id="writing" class="scroll-mt-20 border-b py-20 sm:py-24" style="border-color: var(--border);">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end" data-reveal>
-      <div class="max-w-2xl">
+<section id="writing" class="scroll-mt-20 border-b py-16 sm:py-20" style="border-color: var(--border);">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end" data-reveal>
+      <div>
         <p class="font-mono-tech text-xs tracking-wider" style="color: var(--accent);">
           {dict.sections.writing.index}
         </p>
-        <h2 class="font-display mt-3 text-2xl font-semibold tracking-tight sm:text-3xl" style="color: var(--fg);">
+        <h2 class="font-display mt-2.5 text-2xl font-semibold tracking-tight sm:text-3xl" style="color: var(--fg);">
           {dict.sections.writing.title}
         </h2>
-        <p class="mt-3 text-sm leading-relaxed sm:text-base" style="color: var(--fg-muted);">
-          {dict.sections.writing.subtitle}
-        </p>
       </div>
 
       <div class="font-mono-tech flex items-center gap-4 text-xs">
@@ -55,7 +51,8 @@ const noteHref = (slug: string) =>
         posts.map((post) => (
           <a
             href={noteHref(post.data.noteSlug)}
-            class="surface-card surface-card-interactive group flex flex-col justify-between rounded-xl p-6"
+            data-reveal
+            class="surface-card surface-card-interactive group flex flex-col justify-between rounded-xl p-5 sm:p-6"
           >
             <div>
               <div class="font-mono-tech flex items-center gap-2 text-xs" style="color: var(--fg-subtle);">
@@ -66,19 +63,16 @@ const noteHref = (slug: string) =>
                 </span>
               </div>
               <h3
-                class="font-display mt-3 text-lg font-semibold tracking-tight transition-colors group-hover:text-emerald-500"
+                class="font-display mt-2.5 text-base font-semibold tracking-tight transition-colors group-hover:text-emerald-500 sm:text-lg"
                 style="color: var(--fg);"
               >
                 {post.data.title}
               </h3>
-              <p class="mt-2.5 text-sm leading-relaxed" style="color: var(--fg-muted);">
-                {post.data.description}
-              </p>
             </div>
 
-            <div class="mt-6 flex items-center justify-between gap-3">
+            <div class="mt-5 flex items-center justify-between gap-3">
               <div class="flex flex-wrap gap-1.5">
-                {post.data.tags.map((tag) => (
+                {post.data.tags.slice(0, 3).map((tag) => (
                   <span
                     class="font-mono-tech rounded border px-2 py-0.5 text-[10px]"
                     style="border-color: var(--border); background-color: var(--bg-subtle); color: var(--fg-subtle);"

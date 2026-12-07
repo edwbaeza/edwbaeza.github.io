@@ -1,9 +1,8 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { BLUEPRINT_TABS, CAPABILITY_GROUPS, EXPERIENCE, PROFILE } from '@/data/profile';
+import { CAPABILITY_GROUPS, EXPERIENCE, FOCUS_PILLARS, PROFILE } from '@/data/profile';
 import { TRANSLATIONS } from '@/i18n/translations';
-import { normalizeAndFilterRepos } from '@/lib/github';
 import { getCanonicalUrl, withBase } from '@/lib/url';
 
 function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
@@ -40,59 +39,6 @@ describe('URL helpers', () => {
   });
 });
 
-describe('GitHub repository normalization', () => {
-  it('filters forks and archived repos and sorts by stars then recency', () => {
-    const result = normalizeAndFilterRepos([
-      {
-        id: 1,
-        name: 'forked-repo',
-        html_url: 'https://github.com/EdwBaeza/forked-repo',
-        updated_at: '2026-06-01T00:00:00Z',
-        fork: true,
-        stargazers_count: 50,
-      },
-      {
-        id: 2,
-        name: 'archived-repo',
-        html_url: 'https://github.com/EdwBaeza/archived-repo',
-        updated_at: '2026-06-01T00:00:00Z',
-        archived: true,
-        stargazers_count: 20,
-      },
-      {
-        id: 3,
-        name: 'older-starred',
-        html_url: 'https://github.com/EdwBaeza/older-starred',
-        updated_at: '2024-01-01T00:00:00Z',
-        language: 'Go',
-        stargazers_count: 5,
-      },
-      {
-        id: 4,
-        name: 'recent-zero',
-        html_url: 'https://github.com/EdwBaeza/recent-zero',
-        updated_at: '2026-05-01T00:00:00Z',
-        language: 'Rust',
-        stargazers_count: 0,
-      },
-      {
-        id: 5,
-        name: 'older-zero',
-        html_url: 'https://github.com/EdwBaeza/older-zero',
-        updated_at: '2025-05-01T00:00:00Z',
-        language: 'TypeScript',
-        stargazers_count: 0,
-      },
-    ]);
-
-    expect(result.map((r) => r.name)).toEqual([
-      'older-starred',
-      'recent-zero',
-      'older-zero',
-    ]);
-  });
-});
-
 describe('i18n and privacy invariants', () => {
   it('maintains identical translation keys across EN and ES', () => {
     expect(collectKeys(TRANSLATIONS.en as unknown as Record<string, unknown>)).toEqual(
@@ -103,9 +49,9 @@ describe('i18n and privacy invariants', () => {
   it('does not expose private phone numbers anywhere in public profile data', () => {
     const serialized = JSON.stringify({
       PROFILE,
+      FOCUS_PILLARS,
       EXPERIENCE,
       CAPABILITY_GROUPS,
-      BLUEPRINT_TABS,
     });
     expect(serialized).not.toContain('9994169040');
   });
