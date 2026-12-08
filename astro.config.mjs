@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://edwbaeza.github.io',
-  base: '/blog',
+  base: '/',
   output: 'static',
   trailingSlash: 'always',
   integrations: [

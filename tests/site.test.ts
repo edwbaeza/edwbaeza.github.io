@@ -18,13 +18,14 @@ function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
 }
 
 describe('URL helpers', () => {
-  it('prefixes internal routes with /blog base path', () => {
-    expect(withBase('/')).toBe('/blog/');
-    expect(withBase('/es/')).toBe('/blog/es/');
+  it('resolves internal routes cleanly at the root base path', () => {
+    expect(withBase('/')).toBe('/');
+    expect(withBase('/es/')).toBe('/es/');
     expect(withBase('/writing/hexagonal-go-microservices/')).toBe(
-      '/blog/writing/hexagonal-go-microservices/',
+      '/writing/hexagonal-go-microservices/',
     );
-    expect(withBase('favicon.svg')).toBe('/blog/favicon.svg');
+    expect(withBase('favicon.svg')).toBe('/favicon.svg');
+    expect(withBase('/es/', '/custom')).toBe('/custom/es/');
   });
 
   it('leaves external links, mailto, and hashes untouched', () => {
@@ -34,8 +35,8 @@ describe('URL helpers', () => {
   });
 
   it('builds canonical URLs cleanly', () => {
-    expect(getCanonicalUrl('/blog/')).toBe('https://edwbaeza.github.io/blog/');
-    expect(getCanonicalUrl('blog/es/')).toBe('https://edwbaeza.github.io/blog/es/');
+    expect(getCanonicalUrl('/')).toBe('https://edwbaeza.github.io/');
+    expect(getCanonicalUrl('es/')).toBe('https://edwbaeza.github.io/es/');
   });
 });
 

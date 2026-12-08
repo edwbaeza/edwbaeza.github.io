@@ -1,5 +1,5 @@
 export const SITE_URL = 'https://edwbaeza.github.io';
-export const BASE_PATH = '/blog';
+export const BASE_PATH = '';
 
 /**
  * Joins a site-relative path with the configured GitHub Pages base path.

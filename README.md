@@ -7,14 +7,14 @@ Static personal portfolio and engineering notes built with Astro 7, TypeScript, 
 - **Framework:** Astro 7 (`output: 'static'`, zero-JS-by-default with targeted vanilla TS interactions)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + self-hosted Fontsource variable fonts (`Inter`, `Space Grotesk`, `JetBrains Mono`)
 - **Content:** Astro Content Layer (`src/content/writing/{en,es}/*.mdx`) with Shiki dual-theme syntax highlighting and RSS (`/rss.xml`)
-- **i18n:** Bilingual EN (`/blog/`) and ES (`/blog/es/`)
+- **i18n:** Bilingual EN (`/`) and ES (`/es/`)
 - **Testing & Checks:** `astro check`, `tsc --noEmit`, Vitest
 
 ## Commands
 
 ```bash
 npm ci           # Install lockfile dependencies
-npm run dev      # Start local dev server at http://localhost:4321/blog/
+npm run dev      # Start local dev server at http://localhost:4321/
 npm run check    # Run Astro + TypeScript checks
 npm run test     # Run Vitest unit tests
 npm run build    # Build production static site into ./dist
