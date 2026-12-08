@@ -13,6 +13,16 @@ export interface FocusPillar {
   tags: string[];
 }
 
+export interface CaseStudy {
+  id: string;
+  index: string;
+  title: LocalizedText;
+  problem: LocalizedText;
+  decision: LocalizedText;
+  impact: LocalizedText;
+  tags: string[];
+}
+
 export interface ExperienceItem {
   id: string;
   role: LocalizedText;
@@ -64,6 +74,7 @@ export const PROFILE = {
   },
   // Public contact channels only; personal phone and address are intentionally omitted.
   email: 'edwinbaeza05@gmail.com',
+  cvPath: '/Edwin-Baeza-CV.pdf',
   links: {
     github: 'https://github.com/EdwBaeza',
     linkedin: 'https://www.linkedin.com/in/edwinbaeza',
@@ -130,6 +141,51 @@ export const FOCUS_PILLARS: FocusPillar[] = [
       es: 'Base políglota en Python, Ruby, SQL/NoSQL, Docker, GCP y AWS.',
     },
     tags: ['PostgreSQL', 'MongoDB', 'Docker', 'GCP · AWS'],
+  },
+];
+
+export const CASE_STUDIES: CaseStudy[] = [
+  {
+    id: 'hexagonal-go-services',
+    index: '01',
+    title: {
+      en: 'Modular Go Microservices',
+      es: 'Microservicios Modulares en Go',
+    },
+    problem: {
+      en: 'Services tightly coupled to HTTP handlers and storage slowed feature delivery.',
+      es: 'Servicios acoplados a handlers HTTP y persistencia frenaban cambios.',
+    },
+    decision: {
+      en: 'Standardized Go (Gin) services on DDD + Hexagonal boundaries with gRPC and REST ports.',
+      es: 'Estandarización en Go (Gin) con DDD + Arquitectura Hexagonal y puertos gRPC/REST.',
+    },
+    impact: {
+      en: 'Isolated domain tests, faster team onboarding, and swappable infrastructure.',
+      es: 'Pruebas aisladas de dominio, onboarding más rápido e infraestructura intercambiable.',
+    },
+    tags: ['Go', 'DDD', 'Hexagonal', 'gRPC'],
+  },
+  {
+    id: 'agentic-engineering-workflows',
+    index: '02',
+    title: {
+      en: 'AI-Assisted Engineering Workflows',
+      es: 'Flujos de Ingeniería con IA',
+    },
+    problem: {
+      en: 'Ad-hoc LLM prompting drifted from team coding standards and review rigor.',
+      es: 'El prompting aislado se desviaba de los estándares de código y revisión.',
+    },
+    decision: {
+      en: 'Designed repeatable workflows combining MCP, Skills, subagents, multi-LLMs, and Rust (Rig).',
+      es: 'Flujos repetibles combinando MCP, Skills, subagentes, múltiples LLMs y Rust (Rig).',
+    },
+    impact: {
+      en: 'Consistent standards across backend and frontend teams with deterministic guardrails.',
+      es: 'Estándares consistentes en backend y frontend con validaciones deterministas.',
+    },
+    tags: ['MCP', 'Skills', 'Subagents', 'Rust · Rig'],
   },
 ];
 

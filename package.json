@@ -5,6 +5,9 @@
   "private": true,
   "description": "Personal engineering portfolio and technical notes of Edwin Baeza.",
   "homepage": "https://edwbaeza.github.io/blog/",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

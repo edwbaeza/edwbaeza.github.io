@@ -1,7 +1,7 @@
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CAPABILITY_GROUPS, EXPERIENCE, FOCUS_PILLARS, PROFILE } from '@/data/profile';
+import { CAPABILITY_GROUPS, CASE_STUDIES, EXPERIENCE, FOCUS_PILLARS, PROFILE } from '@/data/profile';
 import { TRANSLATIONS } from '@/i18n/translations';
 import { getCanonicalUrl, withBase } from '@/lib/url';
 
@@ -50,10 +50,16 @@ describe('i18n and privacy invariants', () => {
     const serialized = JSON.stringify({
       PROFILE,
       FOCUS_PILLARS,
+      CASE_STUDIES,
       EXPERIENCE,
       CAPABILITY_GROUPS,
     });
     expect(serialized).not.toContain('9994169040');
+  });
+
+  it('ships public OG card and sanitized PDF CV assets', () => {
+    expect(existsSync(join(process.cwd(), 'public/og-card.png'))).toBe(true);
+    expect(existsSync(join(process.cwd(), 'public', PROFILE.cvPath.slice(1)))).toBe(true);
   });
 
   it('keeps EN and ES engineering notes in parity', () => {

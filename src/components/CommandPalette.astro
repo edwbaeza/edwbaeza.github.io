@@ -27,6 +27,7 @@ interface PaletteCommand {
 
 const commands: PaletteCommand[] = [
   { id: 'nav-focus', label: dict.nav.focus, group: dict.commandPalette.groups.navigate, keywords: 'focus pillars architecture', type: 'link', target: `${homeHref}#focus` },
+  { id: 'nav-cases', label: dict.nav.cases, group: dict.commandPalette.groups.navigate, keywords: 'architecture cases decisions go hexagonal mcp', type: 'link', target: `${homeHref}#architecture` },
   { id: 'nav-exp', label: dict.nav.experience, group: dict.commandPalette.groups.navigate, keywords: 'experience career cv history 99minutos meru', type: 'link', target: `${homeHref}#experience` },
   { id: 'nav-stack', label: dict.nav.stack, group: dict.commandPalette.groups.navigate, keywords: 'stack skills go rust mcp react typescript', type: 'link', target: `${homeHref}#stack` },
   { id: 'nav-writing', label: dict.nav.writing, group: dict.commandPalette.groups.navigate, keywords: 'writing blog notes articles mdx', type: 'link', target: writingHref },
@@ -39,6 +40,7 @@ const commands: PaletteCommand[] = [
     type: 'link' as const,
     target: note.href,
   })),
+  { id: 'act-cv', label: dict.commandPalette.actions.downloadCv, group: dict.commandPalette.groups.actions, keywords: 'cv resume pdf download', type: 'external', target: withBase(PROFILE.cvPath) },
   { id: 'act-email', label: dict.commandPalette.actions.copyEmail, group: dict.commandPalette.groups.actions, keywords: 'copy email mailto contact', type: 'action', target: 'copy-email' },
   { id: 'act-theme', label: dict.commandPalette.actions.toggleTheme, group: dict.commandPalette.groups.actions, keywords: 'theme dark light color mode', type: 'action', target: 'toggle-theme' },
   { id: 'act-lang', label: dict.commandPalette.actions.switchLanguage, group: dict.commandPalette.groups.actions, keywords: 'language locale english spanish idioma', type: 'link', target: alternateHref },

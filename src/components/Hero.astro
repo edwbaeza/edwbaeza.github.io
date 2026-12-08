@@ -12,6 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const dict = t(locale);
 const writingHref = locale === 'en' ? withBase('/writing/') : withBase('/es/writing/');
+const cvHref = withBase(PROFILE.cvPath);
 ---
 
 <section class="hero-ambient relative overflow-hidden border-b" style="border-color: var(--border);">
@@ -65,6 +66,16 @@ const writingHref = locale === 'en' ? withBase('/writing/') : withBase('/es/writ
           style="background-color: var(--bg-elevated); border-color: var(--border-strong); color: var(--fg);"
         >
           <span>{dict.hero.secondaryCta}</span>
+        </a>
+
+        <a
+          href={cvHref}
+          download="Edwin-Baeza-CV.pdf"
+          class="font-mono-tech inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2.5 text-xs transition-colors hover:border-emerald-500/50"
+          style="background-color: var(--bg-elevated); border-color: var(--border); color: var(--fg-muted);"
+        >
+          <span>{dict.hero.downloadCv}</span>
+          <span aria-hidden="true">↓</span>
         </a>
 
         <button

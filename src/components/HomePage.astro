@@ -3,6 +3,7 @@ import type { Locale } from '@/data/profile';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/Hero.astro';
 import FocusSection from '@/components/FocusSection.astro';
+import CaseStudiesSection from '@/components/CaseStudiesSection.astro';
 import ExperienceSection from '@/components/ExperienceSection.astro';
 import StackMatrix from '@/components/StackMatrix.astro';
 import WritingSection from '@/components/WritingSection.astro';
@@ -24,6 +25,7 @@ const writingItems = toCommandWritingItems(locale, posts);
 <BaseLayout locale={locale} alternateHref={alternateHref} writingItems={writingItems}>
   <Hero locale={locale} />
   <FocusSection locale={locale} />
+  <CaseStudiesSection locale={locale} />
   <ExperienceSection locale={locale} />
   <StackMatrix locale={locale} />
   <WritingSection locale={locale} posts={posts.slice(0, 4)} />

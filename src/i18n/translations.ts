@@ -9,6 +9,7 @@ export interface Dictionary {
   };
   nav: {
     focus: string;
+    cases: string;
     experience: string;
     stack: string;
     writing: string;
@@ -22,11 +23,19 @@ export interface Dictionary {
     kicker: string;
     primaryCta: string;
     secondaryCta: string;
+    downloadCv: string;
     copyEmail: string;
     emailCopied: string;
   };
   sections: {
     focus: { index: string; title: string };
+    cases: {
+      index: string;
+      title: string;
+      problemLabel: string;
+      decisionLabel: string;
+      impactLabel: string;
+    };
     experience: { index: string; title: string; educationLabel: string };
     stack: { index: string; title: string; allFilter: string };
     writing: {
@@ -57,6 +66,7 @@ export interface Dictionary {
     };
     actions: {
       copyEmail: string;
+      downloadCv: string;
       toggleTheme: string;
       switchLanguage: string;
       openGithub: string;
@@ -81,6 +91,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
     },
     nav: {
       focus: 'Focus',
+      cases: 'Architecture',
       experience: 'Experience',
       stack: 'Stack',
       writing: 'Notes',
@@ -94,6 +105,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
       kicker: 'Technical Lead · Software Engineer',
       primaryCta: 'Get in touch',
       secondaryCta: 'Notes',
+      downloadCv: 'CV (PDF)',
       copyEmail: 'Copy email',
       emailCopied: 'Copied',
     },
@@ -102,18 +114,25 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
         index: '01 / FOCUS',
         title: 'Core domains',
       },
+      cases: {
+        index: '02 / ARCHITECTURE',
+        title: 'Selected decisions',
+        problemLabel: 'Problem',
+        decisionLabel: 'Decision',
+        impactLabel: 'Outcome',
+      },
       experience: {
-        index: '02 / EXPERIENCE',
+        index: '03 / EXPERIENCE',
         title: 'Trajectory',
         educationLabel: 'Education',
       },
       stack: {
-        index: '03 / STACK',
+        index: '04 / STACK',
         title: 'Capabilities',
         allFilter: 'All',
       },
       writing: {
-        index: '04 / NOTES',
+        index: '05 / NOTES',
         title: 'Writing',
         readNote: 'Read',
         allNotes: 'All notes',
@@ -123,7 +142,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
         rssLabel: 'RSS',
       },
       contact: {
-        index: '05 / CONNECT',
+        index: '06 / CONNECT',
         title: 'Let’s talk.',
         emailButton: 'Email',
         copyButton: 'Copy',
@@ -140,6 +159,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
       },
       actions: {
         copyEmail: 'Copy email',
+        downloadCv: 'Download CV (PDF)',
         toggleTheme: 'Toggle theme',
         switchLanguage: 'Switch to Español',
         openGithub: 'GitHub',
@@ -162,6 +182,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
     },
     nav: {
       focus: 'Enfoque',
+      cases: 'Arquitectura',
       experience: 'Experiencia',
       stack: 'Stack',
       writing: 'Notas',
@@ -175,6 +196,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
       kicker: 'Technical Lead · Ingeniero de Software',
       primaryCta: 'Contacto',
       secondaryCta: 'Notas',
+      downloadCv: 'CV (PDF)',
       copyEmail: 'Copiar correo',
       emailCopied: 'Copiado',
     },
@@ -183,18 +205,25 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
         index: '01 / ENFOQUE',
         title: 'Áreas clave',
       },
+      cases: {
+        index: '02 / ARQUITECTURA',
+        title: 'Decisiones clave',
+        problemLabel: 'Problema',
+        decisionLabel: 'Decisión',
+        impactLabel: 'Resultado',
+      },
       experience: {
-        index: '02 / EXPERIENCIA',
+        index: '03 / EXPERIENCIA',
         title: 'Trayectoria',
         educationLabel: 'Formación',
       },
       stack: {
-        index: '03 / STACK',
+        index: '04 / STACK',
         title: 'Capacidades',
         allFilter: 'Todo',
       },
       writing: {
-        index: '04 / NOTAS',
+        index: '05 / NOTAS',
         title: 'Escritos',
         readNote: 'Leer',
         allNotes: 'Ver todas',
@@ -204,7 +233,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
         rssLabel: 'RSS',
       },
       contact: {
-        index: '05 / CONTACTO',
+        index: '06 / CONTACTO',
         title: 'Hablemos.',
         emailButton: 'Correo',
         copyButton: 'Copiar',
@@ -221,6 +250,7 @@ export const TRANSLATIONS: Record<Locale, Dictionary> = {
       },
       actions: {
         copyEmail: 'Copiar correo',
+        downloadCv: 'Descargar CV (PDF)',
         toggleTheme: 'Cambiar tema',
         switchLanguage: 'Switch to English',
         openGithub: 'GitHub',

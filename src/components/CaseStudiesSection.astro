@@ -1,0 +1,85 @@
+---
+import type { Locale } from '@/data/profile';
+import { CASE_STUDIES } from '@/data/profile';
+import { t } from '@/i18n/translations';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const dict = t(locale);
+---
+
+<section id="architecture" class="scroll-mt-20 border-b py-16 sm:py-20" style="border-color: var(--border);">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div data-reveal>
+      <p class="font-mono-tech text-xs tracking-wider" style="color: var(--accent);">
+        {dict.sections.cases.index}
+      </p>
+      <h2 class="font-display mt-2.5 text-2xl font-semibold tracking-tight sm:text-3xl" style="color: var(--fg);">
+        {dict.sections.cases.title}
+      </h2>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {
+        CASE_STUDIES.map((item) => (
+          <article
+            data-reveal
+            class="surface-card surface-card-interactive flex flex-col justify-between rounded-xl p-5 sm:p-6"
+          >
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-mono-tech text-[11px]" style="color: var(--accent);">
+                  {item.index}
+                </span>
+                <div class="flex flex-wrap gap-1.5">
+                  {item.tags.map((tag) => (
+                    <span
+                      class="font-mono-tech rounded border px-1.5 py-0.5 text-[10px]"
+                      style="border-color: var(--border); background-color: var(--bg-subtle); color: var(--fg-subtle);"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <h3 class="font-display mt-3.5 text-base font-semibold tracking-tight sm:text-lg" style="color: var(--fg);">
+                {item.title[locale]}
+              </h3>
+
+              <dl class="mt-4 space-y-3 border-t pt-4 text-sm" style="border-color: var(--border);">
+                <div>
+                  <dt class="font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--fg-subtle);">
+                    {dict.sections.cases.problemLabel}
+                  </dt>
+                  <dd class="mt-1 leading-relaxed" style="color: var(--fg-muted);">
+                    {item.problem[locale]}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--fg-subtle);">
+                    {dict.sections.cases.decisionLabel}
+                  </dt>
+                  <dd class="mt-1 leading-relaxed" style="color: var(--fg);">
+                    {item.decision[locale]}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--accent);">
+                    {dict.sections.cases.impactLabel}
+                  </dt>
+                  <dd class="mt-1 leading-relaxed" style="color: var(--fg-muted);">
+                    {item.impact[locale]}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
