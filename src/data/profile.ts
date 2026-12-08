@@ -111,8 +111,8 @@ export const FOCUS_PILLARS: FocusPillar[] = [
       es: 'Ingeniería con IA',
     },
     summary: {
-      en: 'Custom workflows with MCP, Skills, subagents, multi-LLM tooling, and Rust (Rig).',
-      es: 'Flujos con MCP, Skills, subagentes, múltiples LLMs y agentes en Rust (Rig).',
+      en: 'Custom workflows with MCP, Skills, subagents, agent harnesses, and Rust (Rig).',
+      es: 'Flujos con MCP, Skills, subagentes, agent harnesses y agentes en Rust (Rig).',
     },
     tags: ['MCP', 'Skills', 'Subagents', 'Rust · Rig'],
   },
@@ -174,12 +174,12 @@ export const CASE_STUDIES: CaseStudy[] = [
       es: 'Flujos de Ingeniería con IA',
     },
     problem: {
-      en: 'Ad-hoc LLM prompting drifted from team coding standards and review rigor.',
+      en: 'Ad-hoc prompting drifted from team coding standards and review rigor.',
       es: 'El prompting aislado se desviaba de los estándares de código y revisión.',
     },
     decision: {
-      en: 'Designed repeatable workflows combining MCP, Skills, subagents, multi-LLMs, and Rust (Rig).',
-      es: 'Flujos repetibles combinando MCP, Skills, subagentes, múltiples LLMs y Rust (Rig).',
+      en: 'Designed repeatable workflows combining MCP, Skills, subagents, agent harnesses, and Rust (Rig).',
+      es: 'Flujos repetibles combinando MCP, Skills, subagentes, agent harnesses y Rust (Rig).',
     },
     impact: {
       en: 'Consistent standards across backend and frontend teams with deterministic guardrails.',
@@ -200,12 +200,12 @@ export const EXPERIENCE: ExperienceItem[] = [
     highlights: {
       en: [
         'Lead backend and frontend engineers, coding standards, and microservice architecture.',
-        'Build AI-assisted workflows with MCP, Skills, subagents, multi-LLMs, and Rust (Rig).',
+        'Build AI-assisted workflows with MCP, Skills, subagents, agent harnesses, and Rust (Rig).',
         'Contribute hands-on to React & TypeScript SPA/SSR applications.',
       ],
       es: [
         'Liderazgo de equipos backend y frontend, estándares y arquitectura de microservicios.',
-        'Diseño de flujos con IA usando MCP, Skills, subagentes, múltiples LLMs y Rust (Rig).',
+        'Diseño de flujos con IA usando MCP, Skills, subagentes, agent harnesses y Rust (Rig).',
         'Contribución práctica en aplicaciones SPA y SSR con React y TypeScript.',
       ],
     },
@@ -314,7 +314,7 @@ export const CAPABILITY_GROUPS: CapabilityGroup[] = [
       { name: 'MCP & Skills', detail: { en: 'Structured tool workflows', es: 'Flujos con herramientas' } },
       { name: 'Rust · Rig', detail: { en: 'Custom agents', es: 'Agentes propios' } },
       { name: 'Subagents', detail: { en: 'Scoped task graphs', es: 'Subagentes acotados' } },
-      { name: 'Multi-LLM', detail: { en: 'Claude, Codex, OpenCode', es: 'Claude, Codex, OpenCode' } },
+      { name: 'Agent Harnesses', detail: { en: 'Claude, Codex, OpenCode', es: 'Claude, Codex, OpenCode' } },
     ],
   },
   {
