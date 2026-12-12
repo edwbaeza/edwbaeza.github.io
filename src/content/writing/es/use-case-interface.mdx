@@ -1,6 +1,6 @@
 ---
 title: "¿Por qué le pusiste una interfaz a ese caso de uso?"
-description: "Cuándo conviene una interfaz sobre un caso de uso y cómo saber si la tuya tiene una razón."
+description: "Cuándo conviene una interfaz en un caso de uso y qué ocurre cuando la IA toma decisiones de arquitectura por default."
 noteSlug: "use-case-interface"
 locale: "es"
 publishedAt: 2026-12-10
@@ -14,23 +14,23 @@ En muchos proyectos que siguen Clean Architecture, Hexagonal u Onion, cada caso 
 
 ```go
 type CreateEmployeeUseCase interface {
-    Execute(in CreateEmployeeInput) (Employee, error)
+    Execute(ctx context.Context, in CreateEmployeeInput) (Employee, error)
 }
 
 type createEmployee struct {
     repo EmployeeRepository
 }
 
-func (uc *createEmployee) Execute(in CreateEmployeeInput) (Employee, error) {
+func (uc *createEmployee) Execute(ctx context.Context, in CreateEmployeeInput) (Employee, error) {
     // valida, arma la entidad y la guarda con el repositorio
 }
 ```
 
 Hay una sola implementación, y el handler HTTP depende de la interfaz en lugar de la struct.
 
-Usar una interfaz ahí no está mal. Hay buenas razones para hacerlo, y más abajo repaso las que encontré. Lo que me interesa es otra pregunta: ¿sabes por qué está? En muchos proyectos donde la he visto, nadie la decidió. Venía en el template, en el tutorial o la generó la IA, y cuando preguntas para qué está, la respuesta suele ser "así se hace".
+Usar una interfaz ahí no está mal; hay razones legítimas para hacerlo y las repaso abajo. Lo que me interesa es otra pregunta: ¿sabes por qué está? En muchos proyectos nadie la decidió: venía en el template, en el tutorial o la generó un agente de IA, y la respuesta suele ser "así se hace".
 
-En este artículo reviso cuándo conviene esta interfaz, qué dicen las arquitecturas que la proponen y cómo saber si la de tu proyecto tiene una razón. Al final hablo de por qué esta pregunta pesa más ahora que la IA escribe buena parte del código.
+El punto de fondo no es una interfaz de más, sino lo que representa ahora que la IA escribe buena parte del código: si un patrón tan pequeño entra al proyecto por default sin criterio explícito, lo mismo ocurre con decisiones que sí cuestan caro revertir. Y frenarlo no pasa por revisar cada línea generada, sino por definir los criterios y el entorno (*harness*) donde trabaja el agente.
 
 ---
 
@@ -44,7 +44,7 @@ Es el más común. Quieres probar el handler HTTP, el servicio gRPC, el comando 
 
 Si necesitas una interfaz para esto depende del lenguaje:
 
-- **Go**: una struct concreta no se puede sustituir en un test. Puedes declarar una interfaz pequeña en el paquete que la usa, como recomienda la guía de Go, o inyectar una función como `func(CreateEmployeeInput) (Employee, error)` y pasarle `uc.Execute`.
+- **Go**: una struct concreta no se puede sustituir en un test. Puedes declarar una interfaz pequeña en el paquete que la usa, como recomienda la guía de Go, o inyectar una función como `func(context.Context, CreateEmployeeInput) (Employee, error)` y pasarle `uc.Execute`.
 - **C#**: Moq y NSubstitute necesitan una interfaz o métodos `virtual`.
 - **Java y Kotlin**: Mockito mockea clases concretas (desde la versión 5, también las `final`) y MockK también. La interfaz es opcional.
 - **Python, JavaScript y TypeScript**: puedes pasar un objeto falso directamente. En TypeScript hay un detalle: si tipas la dependencia con la clase y esta tiene campos privados, un objeto literal ya no es compatible. Puedes tiparla con `Pick<CreateEmployee, 'execute'>` o usar los mocks de tu framework de tests, sin declarar una interfaz aparte.
@@ -54,7 +54,7 @@ Así se ve en Go con una interfaz del lado del handler:
 ```go
 // paquete http: el handler declara solo lo que necesita
 type employeeCreator interface {
-    Execute(in usecase.CreateEmployeeInput) (usecase.Employee, error)
+    Execute(ctx context.Context, in usecase.CreateEmployeeInput) (usecase.Employee, error)
 }
 
 type EmployeeHandler struct {
@@ -66,13 +66,21 @@ type EmployeeHandler struct {
 // test del handler: no toca negocio ni base de datos
 type fakeCreator struct{ err error }
 
-func (f fakeCreator) Execute(in usecase.CreateEmployeeInput) (usecase.Employee, error) {
+func (f fakeCreator) Execute(ctx context.Context, in usecase.CreateEmployeeInput) (usecase.Employee, error) {
     return usecase.Employee{}, f.err
 }
 
 func TestCreateEmployee_EmailDuplicado_Responde409(t *testing.T) {
     h := EmployeeHandler{create: fakeCreator{err: usecase.ErrDuplicatedEmail}}
-    // arma el request, llama al handler y revisa que responda 409
+
+    req := httptest.NewRequest(http.MethodPost, "/employees", strings.NewReader(`{"email":"ana@acme.dev"}`))
+    rec := httptest.NewRecorder()
+
+    h.Create(rec, req)
+
+    if rec.Code != http.StatusConflict {
+        t.Fatalf("expected status 409, got %d", rec.Code)
+    }
 }
 ```
 
@@ -126,25 +134,14 @@ En ese caso, la clase concreta alcanza. Si después aparece una razón, extraer 
 
 ---
 
-## Cómo saber si la tuya tiene una razón
+## Cómo decidir en la práctica
 
-Antes de crearla, o al revisar una que ya existe, estas preguntas ayudan:
+La regla es corta: si la interfaz no cubre ninguno de los cinco casos anteriores —ni el filtro que propone Victor Rentea (múltiples implementaciones, proteger una capa interna o distribuir un cliente)—, probablemente no la necesitas todavía. Si sí cumple uno, vale la pena dejar la razón escrita en un comentario o en un ADR para que la siguiente persona (o el siguiente agente) no tenga que adivinar.
 
-- ¿La sustituyo en los tests del adaptador, y mi lenguaje lo necesita?
-- ¿La consume otro módulo, paquete o equipo?
-- ¿El equipo decidió exponer un contrato del núcleo, y está escrito en algún lado?
-- ¿La necesita un command bus o un decorador genérico?
-- ¿Hay más de una implementación en uso?
+Dos hábitos ayudan con o sin interfaz:
 
-Si alguna respuesta es sí, la interfaz tiene una razón. Vale la pena dejarla escrita en un comentario o en un ADR, para que la siguiente persona (o el siguiente agente) no tenga que adivinar. Victor Rentea propone algo parecido para cualquier interfaz: que tenga más de una implementación, que proteja una capa interna o que se distribuya en una librería cliente.
-
-Si todas son no, probablemente no la necesitas todavía.
-
-Algunas prácticas que ayudan, con o sin interfaz:
-
-- Nombrar los casos de uso por la acción (`CreateEmployee`, `ApproveInvoice`), para que se vea qué hace la aplicación.
+- Nombrar los casos de uso por la acción (`CreateEmployee`, `ApproveInvoice`), para que el dominio quede legible desde los nombres.
 - Si mockeas el caso de uso para probar el adaptador, probar también el caso de uso ejecutándose de verdad, con dobles solo en lo externo (base de datos, APIs, colas).
-- En Go, declarar la interfaz en el paquete que la usa, no junto a la implementación, o inyectar una función si solo se necesita un método.
 
 ---
 
@@ -172,10 +169,39 @@ Y como el comportamiento del modelo no es consistente, no conviene depender de q
 
 Algunas cosas concretas:
 
-- **Escribir los criterios donde el agente los lea**: en AGENTS.md, CLAUDE.md o una skill, y las decisiones más grandes en ADRs.
+- **Escribir los criterios donde el agente los lea**: en `AGENTS.md`, `CLAUDE.md` o una skill, y las decisiones más grandes en ADRs.
 - **Tener buenos ejemplos en el repo.** El agente copia lo que tiene cerca.
-- **Convertir las reglas en pruebas.** Un test de arquitectura o un linter de dependencias (como ArchUnit o depguard) falla en CI sin que nadie tenga que acordarse de revisarlo.
+- **Convertir las reglas en pruebas.** Un test de arquitectura o un linter de dependencias (como ArchUnit o `depguard`) falla en CI sin que nadie tenga que acordarse de revisarlo.
 - **Enfocar la revisión en las decisiones.** Cuando un cambio agrega una abstracción, una dependencia nueva o mueve una frontera, ahí vale la pena detenerse.
+
+En la práctica, eso se ve menos como una guía larga y más como un criterio explícito que el agente lee antes de escribir código:
+
+```markdown
+<!-- AGENTS.md -->
+## Use cases and interfaces
+- Do not create an interface per use case by default; expose the concrete struct from `internal/application`.
+- If an HTTP/gRPC handler needs to stub a use case in unit tests, define a minimal consumer-side interface inside the handler package.
+- Outbound ports (repositories, external clients) always live as interfaces in `internal/domain/ports`.
+```
+
+Y las fronteras que no pueden romperse se verifican en CI con un linter como `depguard` en `golangci-lint`:
+
+```yaml
+# .golangci.yml
+linters:
+  settings:
+    depguard:
+      rules:
+        domain-boundary:
+          files:
+            - "**/internal/domain/**"
+            - "**/internal/application/**"
+          deny:
+            - pkg: "service/internal/infrastructure"
+              desc: "domain and application must not depend on infrastructure adapters"
+```
+
+Así no dependes de acordarte en cada PR ni de que el modelo acierte por intuición: el criterio está documentado para el agente y la frontera falla automáticamente en CI si alguien la cruza.
 
 ---
 
@@ -190,17 +216,17 @@ Esa misma pregunta aplica a decisiones más grandes. Cuando la IA escribe buena 
 ## Fuentes
 
 - Robert C. Martin, *Clean Architecture: A Craftsman's Guide to Software Structure and Design* (Prentice Hall, 2017), capítulos 22 y 24.
-- Robert C. Martin, respuesta en el hilo "But Uncle Bob, what about the Input Boundary" (Clean Code Discussion, junio de 2014): [https://groups.google.com/g/clean-code-discussion/c/7kYNJk5WgKY](https://groups.google.com/g/clean-code-discussion/c/7kYNJk5WgKY)
-- Alistair Cockburn, "Hexagonal architecture": [https://alistair.cockburn.us/hexagonal-architecture](https://alistair.cockburn.us/hexagonal-architecture)
-- Jeffrey Palermo, "The Onion Architecture" (2008): [https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/)
-- Tom Hombergs, "Skipping Incoming Ports": [https://www.educative.io/courses/hexagonal-architecture-web-apps/skipping-incoming-ports](https://www.educative.io/courses/hexagonal-architecture-web-apps/skipping-incoming-ports)
-- Oliver Zihler, "Ports & Adapters-Style Architectures: Ditching the Dogma for Pragmatism" (2025): [https://codeartify.substack.com/p/ditching-the-dogma-for-pragmatism](https://codeartify.substack.com/p/ditching-the-dogma-for-pragmatism)
-- Mark Seemann, "Ports and fat adapters" (2025): [https://blog.ploeh.dk/2025/04/01/ports-and-fat-adapters/](https://blog.ploeh.dk/2025/04/01/ports-and-fat-adapters/)
-- Martin Fowler, "Header Interface": [https://martinfowler.com/bliki/HeaderInterface.html](https://martinfowler.com/bliki/HeaderInterface.html)
-- Victor Rentea, "Overengineering in Onion/Hexagonal Architectures": [https://victorrentea.ro/blog/?p=351](https://victorrentea.ro/blog/?p=351)
-- Go Wiki, "Code Review Comments", sección Interfaces: [https://go.dev/wiki/CodeReviewComments#interfaces](https://go.dev/wiki/CodeReviewComments#interfaces)
-- TypeScript Handbook, "Type Compatibility" (miembros privados y protegidos): [https://www.typescriptlang.org/docs/handbook/type-compatibility.html](https://www.typescriptlang.org/docs/handbook/type-compatibility.html)
-- ArchUnit: [https://www.archunit.org/](https://www.archunit.org/)
-- Simple Injector, "Aspect-Oriented Programming": [https://simpleinjector.readthedocs.io/en/5.0/aop.html](https://simpleinjector.readthedocs.io/en/5.0/aop.html)
-- Android Developers, "Domain layer": [https://developer.android.com/topic/architecture/domain-layer](https://developer.android.com/topic/architecture/domain-layer)
-- Mockito 5 y las clases `final`: [https://www.infoq.com/news/2023/01/mockito-5/](https://www.infoq.com/news/2023/01/mockito-5/)
+- Robert C. Martin, respuesta en el hilo ["But Uncle Bob, what about the Input Boundary"](https://groups.google.com/g/clean-code-discussion/c/7kYNJk5WgKY) (Clean Code Discussion, junio de 2014).
+- Alistair Cockburn, ["Hexagonal architecture"](https://alistair.cockburn.us/hexagonal-architecture).
+- Jeffrey Palermo, ["The Onion Architecture"](https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/) (2008).
+- Tom Hombergs, ["Skipping Incoming Ports"](https://www.educative.io/courses/hexagonal-architecture-web-apps/skipping-incoming-ports).
+- Oliver Zihler, ["Ports & Adapters-Style Architectures: Ditching the Dogma for Pragmatism"](https://codeartify.substack.com/p/ditching-the-dogma-for-pragmatism) (2025).
+- Mark Seemann, ["Ports and fat adapters"](https://blog.ploeh.dk/2025/04/01/ports-and-fat-adapters/) (2025).
+- Martin Fowler, ["Header Interface"](https://martinfowler.com/bliki/HeaderInterface.html).
+- Victor Rentea, ["Overengineering in Onion/Hexagonal Architectures"](https://victorrentea.ro/blog/?p=351).
+- Go Wiki, ["Code Review Comments — Interfaces"](https://go.dev/wiki/CodeReviewComments#interfaces).
+- TypeScript Handbook, ["Type Compatibility"](https://www.typescriptlang.org/docs/handbook/type-compatibility.html) (miembros privados y protegidos).
+- [ArchUnit](https://www.archunit.org/).
+- Simple Injector, ["Aspect-Oriented Programming"](https://simpleinjector.readthedocs.io/en/5.0/aop.html).
+- Android Developers, ["Domain layer"](https://developer.android.com/topic/architecture/domain-layer).
+- InfoQ, [Mockito 5 y las clases `final`](https://www.infoq.com/news/2023/01/mockito-5/).
