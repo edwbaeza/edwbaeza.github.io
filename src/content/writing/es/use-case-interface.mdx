@@ -8,8 +8,6 @@ readingMinutes: 9
 tags: ["Arquitectura", "Clean Architecture", "Go", "IA en Ingeniería"]
 ---
 
-## La premisa
-
 En muchos proyectos que siguen Clean Architecture, Hexagonal u Onion, cada caso de uso viene con su interfaz:
 
 ```go
@@ -32,9 +30,7 @@ Usar una interfaz ahí no está mal; hay razones legítimas para hacerlo y las r
 
 El punto de fondo no es una interfaz de más, sino lo que representa ahora que la IA escribe buena parte del código: si un patrón tan pequeño entra al proyecto por default sin criterio explícito, lo mismo ocurre con decisiones que sí cuestan caro revertir. Y frenarlo no pasa por revisar cada línea generada, sino por definir los criterios y el entorno (*harness*) donde trabaja el agente.
 
----
-
-## Cuándo conviene
+## Cinco razones reales
 
 Una interfaz sobre un caso de uso tiene sentido cuando resuelve algo concreto. Estos son los casos que encontré.
 
@@ -108,9 +104,7 @@ Por ejemplo, una versión en memoria para correr la app en local o en un ambient
 
 Definir el contrato antes de tener la implementación para que dos personas o equipos trabajen en paralelo, o romper un ciclo de dependencias entre paquetes. Son válidos, aunque normalmente temporales.
 
----
-
-## Qué dicen las arquitecturas
+## Clean, Hexagonal, Onion y Android
 
 Una duda común es si Clean Architecture, Hexagonal u Onion piden esta interfaz. Revisando las fuentes, la tratan como una opción que depende del contexto.
 
@@ -124,17 +118,13 @@ Una duda común es si Clean Architecture, Hexagonal u Onion piden esta interfaz.
 
 Otros autores, como Oliver Zihler y Mark Seemann, también han escrito sobre cuándo vale la pena esta capa; dejo sus artículos en las fuentes. Ninguna de estas fuentes dice que esté mal usar la interfaz, y ninguna dice que sea obligatoria. Es una decisión de diseño.
 
----
-
-## Si no hay una razón clara
+## El costo silencioso
 
 Si ninguno de los casos de arriba aplica, la interfaz no rompe nada, pero tiene un costo pequeño que se acumula: un archivo más por caso de uso, un salto más al leer un flujo y una firma que repite la de la clase (Martin Fowler le llama *Header Interface*). También facilita un error en los tests: si el único test del handler usa el caso de uso mockeado, la lógica de negocio no se ejecuta ahí y es fácil creer que está cubierta.
 
 En ese caso, la clase concreta alcanza. Si después aparece una razón, extraer la interfaz toma unos minutos con cualquier IDE.
 
----
-
-## Cómo decidir en la práctica
+## Regla práctica
 
 La regla es corta: si la interfaz no cubre ninguno de los cinco casos anteriores —ni el filtro que propone Victor Rentea (múltiples implementaciones, proteger una capa interna o distribuir un cliente)—, probablemente no la necesitas todavía. Si sí cumple uno, vale la pena dejar la razón escrita en un comentario o en un ADR para que la siguiente persona (o el siguiente agente) no tenga que adivinar.
 
@@ -143,15 +133,13 @@ Dos hábitos ayudan con o sin interfaz:
 - Nombrar los casos de uso por la acción (`CreateEmployee`, `ApproveInvoice`), para que el dominio quede legible desde los nombres.
 - Si mockeas el caso de uso para probar el adaptador, probar también el caso de uso ejecutándose de verdad, con dobles solo en lo externo (base de datos, APIs, colas).
 
----
-
-## Por qué esta pregunta pesa más con IA
+## IA y defaults a escala
 
 Los asistentes de código aprendieron de miles de templates y tutoriales que ponen la interfaz por default, y la reproducen. En los ejercicios que hice, al pedir "un caso de uso con Clean Architecture", varias veces me entregaron la interfaz y su implementación sin que la pidiera y sin explicar para qué. Pasó sobre todo con el modo de razonamiento al máximo, como si entre más intentara seguir "buenas prácticas", más se apegara al patrón que más vio.
 
 No es un estudio formal y no pasa siempre. Depende del modelo, de la versión, de cómo lo pides y del contexto que tiene el agente. Pero si me pasó con algo tan común, es probable que a otras personas también.
 
-### Aquí el impacto es bajo, en otras decisiones no
+### Más allá de una interfaz
 
 Una interfaz de más no rompe nada. Lo que me dejó pensando es lo que hay detrás: si un patrón tan pequeño entra al proyecto sin que nadie lo decida, lo mismo puede pasar con decisiones que sí pesan. Dónde empieza y termina una transacción, cómo se manejan y propagan los errores, dónde se valida la autorización, cómo se dividen los módulos, qué operaciones se reintentan y si son idempotentes. Esas decisiones también salen del patrón que el modelo vio más veces, y ese patrón no siempre es el correcto para tu caso.
 
@@ -159,7 +147,7 @@ Una interfaz de más no rompe nada. Lo que me dejó pensando es lo que hay detr�
 
 Que la IA escriba el código rápido no elimina ese costo. Alguien lo tiene que leer, revisar y mantener, y ahora hay más.
 
-### Revisar cada pieza no es la salida
+### El harness sobre la revisión línea a línea
 
 La respuesta obvia sería revisar cada línea que genera la IA. En la práctica no funciona: pierdes buena parte de la productividad que ganaste, y con suficiente volumen la revisión termina siendo superficial.
 
@@ -203,15 +191,11 @@ linters:
 
 Así no dependes de acordarte en cada PR ni de que el modelo acierte por intuición: el criterio está documentado para el agente y la frontera falla automáticamente en CI si alguien la cruza.
 
----
-
-## Comentarios finales
+## En corto
 
 Usar una interfaz sobre un caso de uso está bien cuando sabes para qué la usas: probar el adaptador, separar módulos, exponer un contrato o darle a un mecanismo como un command bus el tipo que necesita. Lo que vale la pena evitar es tenerla sin saber por qué.
 
 Esa misma pregunta aplica a decisiones más grandes. Cuando la IA escribe buena parte del código, muchas decisiones de diseño se toman por default si nadie las toma antes. Prefiero dejar esos criterios claros y armar un entorno que los haga cumplir, que intentar revisar cada pieza que se genera.
-
----
 
 ## Fuentes
 

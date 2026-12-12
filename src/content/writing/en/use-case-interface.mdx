@@ -8,8 +8,6 @@ readingMinutes: 9
 tags: ["Architecture", "Clean Architecture", "Go", "AI Engineering"]
 ---
 
-## The premise
-
 In many projects following Clean Architecture, Hexagonal, or Onion, every use case comes with its own interface:
 
 ```go
@@ -32,9 +30,7 @@ Putting an interface there is not wrong; there are legitimate reasons to do it, 
 
 The deeper point is not one extra interface, but what it represents now that AI writes a large share of the code: if a pattern this small enters a codebase by default without explicit intent, the same happens with architectural decisions that are expensive to undo. Preventing that does not scale through line-by-line review; it requires stating clear criteria and encoding them in the agent's *harness*.
 
----
-
-## When it makes sense
+## Five real reasons
 
 An interface on a use case earns its keep when it solves a concrete problem. These are the cases I found.
 
@@ -108,9 +104,7 @@ For example, an in-memory variant for running the app locally or in a demo envir
 
 Defining the contract before the implementation so two people or teams can work in parallel, or breaking a circular dependency between packages. Both are valid, though usually temporary.
 
----
-
-## What the architectures actually say
+## Clean, Hexagonal, Onion, and Android
 
 A common question is whether Clean Architecture, Hexagonal, or Onion require this interface. Checking the primary sources, they treat it as a context-dependent choice.
 
@@ -124,17 +118,13 @@ A common question is whether Clean Architecture, Hexagonal, or Onion require thi
 
 Other authors, such as Oliver Zihler and Mark Seemann, have also written about when this layer pays off; their articles are listed in the sources below. None of these sources say using the interface is wrong, and none say it is mandatory. It is a design decision.
 
----
-
-## When there is no clear reason
+## The quiet cost
 
 If none of the cases above apply, the interface does not break anything, but it carries a small recurring tax: one extra file per use case, one extra jump when reading a flow, and a signature duplicating the class (what Martin Fowler calls a *Header Interface*). It also makes a subtle testing mistake easier: if the only test covering a handler mocks the use case, the business logic never runs there and it is easy to assume it is covered.
 
 In that case, the concrete class is enough. If a real reason shows up later, extracting an interface takes minutes in any IDE.
 
----
-
-## How to decide in practice
+## A quick heuristic
 
 The rule is short: if the interface does not satisfy any of the five cases above—or Victor Rentea's filter for any interface (multiple implementations, protecting an inner layer, or shipping a client library)—you probably do not need it yet. If it does satisfy one, record the reason in a short comment or ADR so the next engineer (or the next agent) does not have to guess.
 
@@ -143,15 +133,13 @@ Two habits help with or without an interface:
 - Name use cases after the action (`CreateEmployee`, `ApproveInvoice`) so the domain remains readable from its names alone.
 - If you mock the use case to test the adapter, also test the real use case with doubles only at external boundaries (databases, APIs, queues).
 
----
-
-## Why this question carries more weight with AI
+## AI and defaults at scale
 
 Coding assistants learned from thousands of templates and tutorials that add the interface by default, and they reproduce it. In my own experiments asking for "a Clean Architecture use case," models repeatedly generated both the interface and its implementation without being asked and without explaining why. This happened most often at maximum reasoning effort—as if trying harder to follow "best practices" made the model lean more heavily on the pattern it had seen most frequently.
 
 This is not a formal study and it does not happen every time. It depends on the model, version, prompt, and repository context. Still, if it happens on something this basic, it is likely happening to many other teams.
 
-### Here the cost is low; elsewhere it is not
+### Beyond a single interface
 
 An extra interface will not bring down production. What matters is what lies behind it: if a small pattern enters a codebase without anyone deciding it, the same happens with decisions that truly carry weight. Where a transaction starts and ends, how errors are mapped and propagated, where authorization runs, how modules are split, which operations retry and whether they are idempotent—those decisions also default to whatever pattern the model saw most often, and that pattern is not always right for your system.
 
@@ -159,7 +147,7 @@ When do we notice? Usually late: once the pattern is copied across thirty use ca
 
 AI writing code faster does not eliminate that cost. Someone still has to read, review, and maintain it—and now there is more of it.
 
-### Reviewing every line is not the answer
+### The harness over line-by-line review
 
 The obvious reaction is to review every line AI generates. In practice it breaks down: you lose much of the productivity gain, and at enough volume reviews turn superficial.
 
@@ -203,15 +191,11 @@ linters:
 
 That way you are neither relying on human memory in every PR nor hoping the model guesses right: the criteria are documented for the agent, and CI fails automatically if a boundary is crossed.
 
----
-
-## Closing thoughts
+## Takeaway
 
 Putting an interface on a use case is fine when you know why it is there: isolating adapter tests, separating modules, enforcing a core contract, or feeding a generic mechanism like a command bus. What is worth avoiding is keeping it without knowing why.
 
 The same question scales to larger decisions. When AI writes a substantial part of the codebase, many design choices happen by default if nobody makes them explicitly first. I would rather state those criteria clearly and build a harness that enforces them than try to police every generated line.
-
----
 
 ## Sources
 
